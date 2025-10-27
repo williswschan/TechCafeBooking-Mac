@@ -165,7 +165,16 @@ function detectDeviceType() {
 // WebSocket initialization
 function initializeWebSocket() {
     try {
-        socket = io();
+        // Initialize Socket.IO with Citrix ADC-compatible configuration (from old working version)
+        socket = io({
+            transports: ['websocket', 'polling'], // Try WebSocket first, fallback to polling
+            upgrade: true,
+            rememberUpgrade: true,
+            timeout: 20000,
+            forceNew: false
+        });
+        
+        console.log('🔌 Socket.IO initialized with Citrix ADC-compatible config');
         
         socket.on('connect', function() {
             console.log('🔌 WebSocket connected');

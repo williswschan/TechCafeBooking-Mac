@@ -7,7 +7,23 @@ from datetime import datetime
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key-here'
-socketio = SocketIO(app, cors_allowed_origins="*")
+# Initialize SocketIO with Citrix ADC-compatible settings (from old working version)
+socketio = SocketIO(
+    app, 
+    cors_allowed_origins="*",
+    # Docker/Citrix ADC-optimized WebSocket configuration
+    async_mode='threading',
+    # Enable WebSocket transport with proper headers
+    transports=['websocket', 'polling'],
+    # Increase timeout for Docker/Citrix ADC networking
+    ping_timeout=60,
+    ping_interval=25,
+    # Enable WebSocket upgrade handling
+    allow_upgrades=True,
+    # Better error handling for Docker
+    logger=True,
+    engineio_logger=True
+)
 
 # Booking data file path
 BOOKINGS_FILE = os.path.join('data', 'bookings.json')
