@@ -1,0 +1,1616 @@
+// TechCafe Booking - New Version - Main JavaScript
+
+console.log('🚀 TechCafe Booking - New Version loaded');
+
+// Device ID management
+let currentDeviceId = null;
+
+function getOrCreateDeviceId() {
+    if (!currentDeviceId) {
+        currentDeviceId = localStorage.getItem('deviceId');
+        if (!currentDeviceId) {
+            const timestamp = Date.now();
+            const random = Math.random().toString(36).substr(2, 9);
+            const userAgent = navigator.userAgent.substr(0, 50);
+            currentDeviceId = 'device_' + timestamp + '_' + random + '_' + btoa(userAgent).substr(0, 10);
+            localStorage.setItem('deviceId', currentDeviceId);
+        }
+    }
+    return currentDeviceId;
+}
+
+// WebSocket connection
+let socket = null;
+let isConnected = false;
+
+// Mode tracking variables
+let kioskMode = false;
+let adminMode = false;
+
+// Height tracking variables
+let legendHeight = 0;
+let dateSelectorHeight = 0;
+let lunchBreakHeight = 0;
+let sectionHeadersHeight = 0;
+let availableHeight = 0;
+let bookingGridHeight = 0;
+
+// Content heights within booking grid
+let morningSlotsHeaderHeight = 0;
+let lunchBreakContentHeight = 0;
+let afternoonSlotsHeaderHeight = 0;
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('📱 DOM loaded, initializing app...');
+    
+    // Add any initialization code here
+    initializeApp();
+    
+    // Listen for viewport changes (covers orientation, resize, etc.)
+    window.addEventListener('resize', function() {
+        // Debounce resize events
+        clearTimeout(window.resizeTimeout);
+        window.resizeTimeout = setTimeout(() => {
+            console.log('📱 Viewport changed, reloading bookings...');
+            loadExistingBookings();
+            updateTimeVisualization();
+        }, 300);
+    });
+});
+
+function initializeApp() {
+    console.log('✅ App initialized successfully');
+    
+    // Detect device type first
+    detectDeviceType();
+    
+    // Initialize device ID
+    getOrCreateDeviceId();
+    
+    // Initialize WebSocket connection
+    initializeWebSocket();
+    
+    // Load existing bookings
+    loadExistingBookings();
+    
+    // Initialize footer animation
+    initializeFooterAnimation();
+    
+    // Measure legend height
+    measureLegendHeight();
+    
+    // Initialize date selector
+    initializeDateSelector();
+    
+    // Note: Lunch break and section headers are content within booking grid, not fixed elements
+    
+    // Calculate available height
+    calculateAvailableHeight();
+    
+    // Calculate and apply booking grid height
+    calculateBookingGridHeight();
+    
+    // Measure content heights within booking grid
+    measureBookingGridContentHeights();
+    
+    // Generate time slots
+    generateTimeSlots();
+    
+    // Initialize booking functionality
+    initializeBooking();
+    
+    // Start time visualization and auto-complete
+    startTimeVisualization();
+}
+
+// Function to measure and store legend height
+function measureLegendHeight() {
+    const legendElement = document.getElementById('slotLegend');
+    if (legendElement) {
+        legendHeight = legendElement.offsetHeight;
+        console.log(`📏 Legend height measured: ${legendHeight}px`);
+    } else {
+        console.warn('⚠️ Legend element not found');
+    }
+}
+
+// Function to get current legend height (for future calculations)
+function getLegendHeight() {
+    return legendHeight;
+}
+
+function initializeFooterAnimation() {
+    console.log('✅ Footer animation initialized - using simple scroll');
+}
+
+// Debug Screen Functions
+function toggleDebug() {
+    const debugScreen = document.getElementById('debugScreen');
+    const debugToggle = document.getElementById('debugToggle');
+    
+    if (debugScreen.classList.contains('show')) {
+        debugScreen.classList.remove('show');
+        debugToggle.textContent = 'DEBUG';
+    } else {
+        debugScreen.classList.add('show');
+        debugToggle.textContent = 'HIDE';
+        updateDebugInfo();
+    }
+}
+
+// Global device type variable
+let globalDeviceType = 'Desktop'; // Default fallback
+
+function detectDeviceType() {
+    // Device Type Detection - Phone, Pad, Desktop (using screen width for stability)
+    const screenWidth = screen.width;
+    
+    if (screenWidth <= 600) {
+        globalDeviceType = 'Phone';
+    } else if (screenWidth <= 1024) {
+        globalDeviceType = 'Pad';
+    } else {
+        globalDeviceType = 'Desktop';
+    }
+    
+    // Apply device class to body
+    document.body.className = document.body.className.replace(/device-\w+/g, '');
+    document.body.classList.add(`device-${globalDeviceType.toLowerCase()}`);
+    
+    console.log(`🎯 Device detected: ${globalDeviceType} (Screen: ${screenWidth}px)`);
+    return globalDeviceType;
+}
+
+// WebSocket initialization
+function initializeWebSocket() {
+    try {
+        socket = io();
+        
+        socket.on('connect', function() {
+            console.log('🔌 WebSocket connected');
+            isConnected = true;
+            socket.emit('join_booking_room');
+        });
+        
+        socket.on('disconnect', function() {
+            console.log('🔌 WebSocket disconnected');
+            isConnected = false;
+        });
+        
+        socket.on('booking_created', function(data) {
+            console.log('📅 New booking received:', data);
+            updateSlotAsBooked(data.slot_date, data.slot_time, data.booking, true);
+        });
+        
+        socket.on('booking_deleted', function(data) {
+            console.log('🗑️ Booking deleted:', data);
+            updateSlotAsAvailable(data.booking_id);
+        });
+        
+        socket.on('bookings_updated', function(data) {
+            console.log('🔄 Bookings updated, reloading...');
+            loadExistingBookings();
+        });
+        
+        socket.on('connected', function(data) {
+            console.log('✅ Connected to booking room:', data.message);
+        });
+        
+    } catch (error) {
+        console.error('❌ WebSocket initialization failed:', error);
+    }
+}
+
+// Load existing bookings from server
+async function loadExistingBookings() {
+    try {
+        // Load bookings
+        const response = await fetch('/api/bookings');
+        const data = await response.json();
+        
+        if (data.success && data.bookings) {
+            console.log('📅 Loading existing bookings:', data.bookings.length);
+            
+            // Get currently selected date
+            const selectedDate = getSelectedDate();
+            const selectedDateISO = convertDateToISOFormat(selectedDate);
+            
+            console.log(`📅 Filtering bookings for date: ${selectedDateISO}`);
+            
+            // Update slots based on existing bookings for the selected date
+            data.bookings.forEach(booking => {
+                if (booking.slot_date === selectedDateISO && !booking.status) {
+                    // Only show bookings that are not completed
+                    updateSlotAsBooked(booking.slot_date, booking.slot_time, booking);
+                }
+            });
+        }
+    } catch (error) {
+        console.error('❌ Failed to load existing bookings:', error);
+    }
+}
+
+// Kiosk Mode Toggle
+function toggleKioskMode() {
+    kioskMode = !kioskMode;
+    const kioskBtn = document.getElementById('kioskBtn');
+    
+    if (kioskMode) {
+        kioskBtn.classList.add('kiosk-active');
+        console.log('🖥️ Kiosk mode activated');
+    } else {
+        kioskBtn.classList.remove('kiosk-active');
+        console.log('🖥️ Kiosk mode deactivated');
+    }
+}
+
+// Admin Mode Toggle
+function toggleAdminMode() {
+    adminMode = !adminMode;
+    const adminBtn = document.getElementById('adminBtn');
+    
+    if (adminMode) {
+        adminBtn.classList.add('admin-active');
+        console.log('👤 Admin mode activated');
+    } else {
+        adminBtn.classList.remove('admin-active');
+        console.log('👤 Admin mode deactivated');
+    }
+    
+    // Reload bookings to update slot display (show/hide names)
+    loadExistingBookings();
+}
+
+// Placeholder for admin modal (for future use)
+function showAdminModal() {
+    toggleAdminMode();
+    // TODO: Implement admin modal functionality
+    console.log('🔧 Admin modal functionality to be implemented');
+}
+
+// Update slot as booked (called from WebSocket)
+function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
+    // Get currently selected date to match slots
+    const selectedDate = getSelectedDate();
+    const selectedDateISO = convertDateToISOFormat(selectedDate);
+    
+    // Only update if the booking date matches the currently selected date
+    if (slotDate !== selectedDateISO) {
+        console.log(`📅 Skipping slot update - booking date (${slotDate}) doesn't match selected date (${selectedDateISO})`);
+        return;
+    }
+    
+    // Find the slot element
+    const slotElement = document.querySelector(`[data-time="${slotTime}"]`);
+    if (slotElement) {
+        // Add booked class and remove available class
+        slotElement.classList.remove('available');
+        slotElement.classList.add('booked');
+        
+        // Check if this booking was made by the current device
+        if (booking.device_id === currentDeviceId) {
+            slotElement.classList.add('my-device');
+        } else {
+            slotElement.classList.remove('my-device');
+        }
+        
+        // Add just-booked class if this is a new booking
+        if (isJustBooked) {
+            slotElement.classList.add('just-booked');
+            
+            // Remove the just-booked class after 5 seconds (animation duration)
+            setTimeout(() => {
+                slotElement.classList.remove('just-booked');
+            }, 5000);
+        }
+        
+        // Store booking data in the slot element
+        slotElement.dataset.bookingId = booking.booking_id;
+        slotElement.dataset.bookingDeviceId = booking.device_id;
+        slotElement.dataset.kioskBook = booking.kiosk_book || 'False';
+        slotElement.dataset.bookingName = booking.display_name || ''; // Store booking name
+        
+        // Update slot content based on admin mode
+        if (adminMode) {
+            // In admin mode: show booking name (or "Booked" in italic if empty)
+            const displayName = booking.display_name || 'Booked';
+            const italicStyle = booking.display_name ? '' : 'font-style: italic;';
+            
+            slotElement.innerHTML = `
+                <div style="font-size: 0.85rem; font-weight: 600; color: #1f2937; ${italicStyle}">
+                    ${slotTime}
+                </div>
+                <div style="font-size: 0.7rem; color: #6b7280; margin-top: 2px; ${italicStyle}">
+                    ${displayName}
+                </div>
+            `;
+        } else {
+            // Normal mode: show only time
+            slotElement.innerHTML = `
+                <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
+                    ${slotTime}
+                </div>
+            `;
+        }
+        
+        // Add click handler for cancellation check
+        slotElement.onclick = function() {
+            handleBookedSlotClick(this, booking);
+        };
+        slotElement.style.cursor = 'pointer';
+        
+        console.log(`✅ Slot ${slotTime} marked as booked for ${booking.display_name}`);
+        
+        // Update timeline visualization to show the gradient for current slot if applicable
+        updateTimeVisualization();
+    }
+}
+
+// Update slot as available (called from WebSocket)
+function updateSlotAsAvailable(bookingId) {
+    // Find the specific slot that matches the booking ID
+    const bookedSlots = document.querySelectorAll('.time-slot.booked');
+    bookedSlots.forEach(slot => {
+        // Check if this slot matches the deleted booking ID
+        if (slot.dataset.bookingId === bookingId) {
+            // Remove booked classes
+            slot.classList.remove('booked', 'my-device');
+            slot.classList.add('available');
+            
+            // Restore original slot content
+            const timeText = slot.dataset.time;
+            slot.innerHTML = `
+                <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
+                    ${timeText}
+                </div>
+            `;
+            
+            // Remove booking data attributes
+            delete slot.dataset.bookingId;
+            delete slot.dataset.bookingDeviceId;
+            delete slot.dataset.kioskBook;
+            
+            // Restore click handler
+            slot.onclick = function() { handleSlotClick(this); };
+            slot.style.cursor = 'pointer';
+            
+            console.log(`✅ Slot restored to available for booking: ${bookingId}`);
+        }
+    });
+    
+    // Reload all bookings for the current date to ensure consistency
+    loadExistingBookings();
+    
+    // Update timeline visualization to show the gradient for current slot if applicable
+    updateTimeVisualization();
+}
+
+// Handle click on booked slot - check if cancellation is allowed
+async function handleBookedSlotClick(slotElement, booking) {
+    const bookingDeviceId = slotElement.dataset.bookingDeviceId;
+    const kioskBook = slotElement.dataset.kioskBook || 'False';
+    
+    // Check if slot is in the past
+    try {
+        const response = await fetch('/api/current_time');
+        const data = await response.json();
+        
+        if (data.success) {
+            const selectedDate = getSelectedDate();
+            const selectedDateISO = convertDateToISOFormat(selectedDate);
+            const currentServerDate = data.time.date_string;
+            const currentServerTime = data.time.total_minutes;
+            
+            // Parse slot time
+            const [hours, minutes] = booking.slot_time.split(':').map(Number);
+            const slotTime = hours * 60 + minutes;
+            const slotEndTime = slotTime + 15;
+            
+            // If slot is in the past and on today's date, check admin mode
+            if (selectedDateISO === currentServerDate && currentServerTime >= slotEndTime) {
+                if (!adminMode) {
+                    console.log('❌ Cannot cancel past slot as non-admin user');
+                    return;
+                }
+            }
+        }
+    } catch (error) {
+        console.error('❌ Error checking server time for past slot:', error);
+    }
+    
+    // Check cancellation eligibility
+    let canCancel = false;
+    
+    // Condition 1: Same device ID AND kiosk_book is False
+    if (bookingDeviceId === currentDeviceId && kioskBook === 'False') {
+        canCancel = true;
+        console.log('✅ Can cancel: Same device and not kiosk booking');
+    }
+    
+    // Condition 2: Admin mode is on (can cancel any booking)
+    if (adminMode) {
+        canCancel = true;
+        console.log('✅ Can cancel: Admin mode enabled');
+    }
+    
+    if (!canCancel) {
+        console.log('❌ Cannot cancel: Conditions not met');
+        return;
+    }
+    
+    // Show cancellation modal
+    showCancellationModal(booking);
+}
+
+function updateDebugInfo() {
+    // Use the global device type
+    const viewportWidth = window.innerWidth;
+    const screenWidth = screen.width;
+    
+    // Debug logging for mobile devices
+    
+    // Screen Information
+    const screenHeight = screen.height;
+    const screenSize = `${screenWidth} x ${screenHeight}`;
+    
+    // Viewport Information
+    const viewportHeight = window.innerHeight;
+    const viewportSize = `${viewportWidth} x ${viewportHeight}`;
+    
+    // Orientation (based on viewport, not screen)
+    const orientation = viewportHeight > viewportWidth ? 'Portrait' : 'Landscape';
+    
+    // Update Debug Display
+    document.getElementById('deviceType').textContent = globalDeviceType;
+    document.getElementById('screenSize').textContent = screenSize;
+    document.getElementById('viewportSize').textContent = viewportSize;
+    document.getElementById('orientation').textContent = orientation;
+    
+    // Add booking grid height info if debug elements exist
+    const bookingGridHeightElement = document.getElementById('bookingGridHeight');
+    if (bookingGridHeightElement) {
+        bookingGridHeightElement.textContent = `${bookingGridHeight}px`;
+    }
+    
+    // Add timeslot height info if debug elements exist
+    const timeslotHeightElement = document.getElementById('timeslotHeight');
+    if (timeslotHeightElement && window.currentSlotHeight) {
+        timeslotHeightElement.textContent = `${window.currentSlotHeight}px`;
+    }
+    
+    // Add timeslot width info if debug elements exist
+    const timeslotWidthElement = document.getElementById('timeslotWidth');
+    if (timeslotWidthElement && window.currentSlotWidth) {
+        timeslotWidthElement.textContent = `${window.currentSlotWidth}px`;
+    }
+}
+
+// Update debug info on window resize
+window.addEventListener('resize', function() {
+    const debugScreen = document.getElementById('debugScreen');
+    if (debugScreen.classList.contains('show')) {
+        updateDebugInfo();
+    }
+    
+    // Recalculate legend height on resize (in case it wraps)
+    measureLegendHeight();
+    
+    // Recalculate date selector height on resize
+    measureDateSelectorHeight();
+    
+    // Note: Lunch break and section headers are content within booking grid, not fixed elements
+    
+    // Recalculate available height on resize
+    calculateAvailableHeight();
+    
+    // Recalculate booking grid height on resize
+    calculateBookingGridHeight();
+    
+    // Measure content heights within booking grid
+    measureBookingGridContentHeights();
+    
+    // Regenerate time slots
+    generateTimeSlots();
+});
+
+// Update debug info on orientation change
+window.addEventListener('orientationchange', function() {
+    setTimeout(function() {
+        const debugScreen = document.getElementById('debugScreen');
+        if (debugScreen.classList.contains('show')) {
+            updateDebugInfo();
+        }
+        
+        // Recalculate heights on orientation change
+        measureLegendHeight();
+        measureDateSelectorHeight();
+        // Note: Lunch break and section headers are content within booking grid, not fixed elements
+        calculateAvailableHeight();
+        calculateBookingGridHeight();
+        
+        // Measure content heights within booking grid
+        measureBookingGridContentHeights();
+        
+        // Regenerate time slots
+        generateTimeSlots();
+    }, 100);
+});
+
+// Date Selector Functions
+function initializeDateSelector() {
+    console.log('📅 Initializing date selector...');
+    
+    // Update date tabs with calculated dates
+    updateDateTabs();
+    
+    // Add click event listeners to date tabs
+    const dateTabs = document.querySelectorAll('.date-tab');
+    dateTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            selectDate(this.dataset.date);
+        });
+    });
+    
+    // Measure date selector height
+    measureDateSelectorHeight();
+}
+
+function calculateWorkingDays() {
+    const today = new Date();
+    const workingDays = [];
+    
+    // Find current working day (skip weekends)
+    let currentWorkingDay = new Date(today);
+    while (currentWorkingDay.getDay() === 0 || currentWorkingDay.getDay() === 6) {
+        currentWorkingDay.setDate(currentWorkingDay.getDate() + 1);
+    }
+    
+    // Calculate next 3 working days
+    let workingDay = new Date(currentWorkingDay);
+    for (let i = 0; i < 3; i++) {
+        workingDays.push(new Date(workingDay));
+        workingDay.setDate(workingDay.getDate() + 1);
+        while (workingDay.getDay() === 0 || workingDay.getDay() === 6) {
+            workingDay.setDate(workingDay.getDate() + 1);
+        }
+    }
+    
+    return workingDays;
+}
+
+function formatDate(date) {
+    const day = date.getDate();
+    const month = date.toLocaleDateString('en-US', { month: 'short' });
+    const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
+    return `${day} ${month} (${weekday})`;
+}
+
+function convertDateToISOFormat(dateString) {
+    // Convert "25 Oct (Fri)" to "2025-10-25"
+    if (dateString === 'Today') {
+        const today = new Date();
+        return today.toISOString().split('T')[0];
+    }
+    
+    // Parse the date string
+    const parts = dateString.split(' ');
+    if (parts.length >= 2) {
+        const day = parseInt(parts[0]);
+        const month = parts[1];
+        
+        // Map month names to numbers
+        const monthMap = {
+            'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+            'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+            'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+        };
+        
+        const monthNum = monthMap[month];
+        if (monthNum) {
+            const currentYear = new Date().getFullYear();
+            return `${currentYear}-${monthNum}-${day.toString().padStart(2, '0')}`;
+        }
+    }
+    
+    // Fallback to current date
+    return new Date().toISOString().split('T')[0];
+}
+
+function updateDateTabs() {
+    const workingDays = calculateWorkingDays();
+    const dateTabs = document.querySelectorAll('.date-tab');
+    
+    dateTabs.forEach((tab, index) => {
+        if (workingDays[index]) {
+            const formattedDate = formatDate(workingDays[index]);
+            tab.textContent = formattedDate;
+        }
+    });
+    
+    console.log('📅 Date tabs updated with working days');
+}
+
+function selectDate(dateType) {
+    console.log(`📅 Date selected: ${dateType}`);
+    
+    // Remove active class from all tabs
+    const dateTabs = document.querySelectorAll('.date-tab');
+    dateTabs.forEach(tab => tab.classList.remove('active'));
+    
+    // Add active class to selected tab
+    const selectedTab = document.querySelector(`[data-date="${dateType}"]`);
+    if (selectedTab) {
+        selectedTab.classList.add('active');
+    }
+    
+    // Regenerate time slots for the selected date
+    generateTimeSlots();
+    
+    // Reload bookings for the new date
+    loadExistingBookings();
+    
+    // Update time visualization for the selected date
+    updateTimeVisualization();
+}
+
+function measureDateSelectorHeight() {
+    const dateSelectorElement = document.getElementById('dateSelector');
+    if (dateSelectorElement) {
+        dateSelectorHeight = dateSelectorElement.offsetHeight;
+        console.log(`📏 Date selector height measured: ${dateSelectorHeight}px`);
+    } else {
+        console.warn('⚠️ Date selector element not found');
+    }
+}
+
+function getDateSelectorHeight() {
+    return dateSelectorHeight;
+}
+
+// Function to measure and store lunch break height
+function measureLunchBreakHeight() {
+    const lunchBreakElement = document.querySelector('.lunch-break');
+    if (lunchBreakElement) {
+        lunchBreakHeight = lunchBreakElement.offsetHeight;
+        console.log(`📏 Lunch break height measured: ${lunchBreakHeight}px`);
+    } else {
+        console.warn('⚠️ Lunch break element not found');
+        lunchBreakHeight = 0;
+    }
+}
+
+// Function to get current lunch break height
+function getLunchBreakHeight() {
+    return lunchBreakHeight;
+}
+
+// Function to measure and store section headers height
+function measureSectionHeadersHeight() {
+    const sectionHeaders = document.querySelectorAll('.section-header');
+    sectionHeadersHeight = Array.from(sectionHeaders).reduce((total, header) => total + header.offsetHeight, 0);
+    console.log(`📏 Section headers height measured: ${sectionHeadersHeight}px (${sectionHeaders.length} headers)`);
+}
+
+// Function to get current section headers height
+function getSectionHeadersHeight() {
+    return sectionHeadersHeight;
+}
+
+// Function to measure content heights within booking grid
+function measureBookingGridContentHeights() {
+    // Measure Morning Slots Header
+    const morningHeader = document.querySelector('.morning-section .section-header');
+    if (morningHeader) {
+        morningSlotsHeaderHeight = morningHeader.offsetHeight;
+        console.log(`📏 Morning Slots Header height: ${morningSlotsHeaderHeight}px`);
+    } else {
+        console.warn('⚠️ Morning slots header not found');
+        morningSlotsHeaderHeight = 0;
+    }
+    
+    // Measure Lunch Break Content
+    const lunchBreak = document.querySelector('.lunch-break');
+    if (lunchBreak) {
+        lunchBreakContentHeight = lunchBreak.offsetHeight;
+        console.log(`📏 Lunch Break height: ${lunchBreakContentHeight}px`);
+    } else {
+        console.warn('⚠️ Lunch break not found');
+        lunchBreakContentHeight = 0;
+    }
+    
+    // Measure Afternoon Slots Header
+    const afternoonHeader = document.querySelector('.afternoon-section .section-header');
+    if (afternoonHeader) {
+        afternoonSlotsHeaderHeight = afternoonHeader.offsetHeight;
+        console.log(`📏 Afternoon Slots Header height: ${afternoonSlotsHeaderHeight}px`);
+    } else {
+        console.warn('⚠️ Afternoon slots header not found');
+        afternoonSlotsHeaderHeight = 0;
+    }
+    
+    // Calculate total content height and usable space
+    const totalContentHeight = morningSlotsHeaderHeight + lunchBreakContentHeight + afternoonSlotsHeaderHeight;
+    const usableSpaceForTimeSlots = bookingGridHeight - totalContentHeight;
+    
+    console.log(`📏 BOOKING GRID CONTENT BREAKDOWN:`);
+    console.log(`   Booking Grid Height: ${bookingGridHeight}px`);
+    console.log(`   Morning Slots Header: ${morningSlotsHeaderHeight}px`);
+    console.log(`   Lunch Break: ${lunchBreakContentHeight}px`);
+    console.log(`   Afternoon Slots Header: ${afternoonSlotsHeaderHeight}px`);
+    console.log(`   Total Content Height: ${totalContentHeight}px`);
+    console.log(`   Usable Space for Time Slots: ${usableSpaceForTimeSlots}px`);
+    
+    return {
+        morningHeader: morningSlotsHeaderHeight,
+        lunchBreak: lunchBreakContentHeight,
+        afternoonHeader: afternoonSlotsHeaderHeight,
+        totalContent: totalContentHeight,
+        usableSpace: usableSpaceForTimeSlots
+    };
+}
+
+// Function to generate time slots
+function generateTimeSlots() {
+    const contentHeights = measureBookingGridContentHeights();
+    const usableSpace = contentHeights.usableSpace;
+    
+    // Calculate orientation directly to ensure fresh value
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const morningRows = isPortrait ? 3 : 2;
+    const afternoonRows = isPortrait ? 4 : 3;
+    const totalRows = morningRows + afternoonRows;
+    
+    // Calculate slot height accounting for gaps
+    const gapSize = 8; // 8px gap between slots
+    const columns = isPortrait ? 4 : 6;
+    
+    // Calculate height per row (which becomes height per slot)
+    const usableSpaceBuffer = 38;
+    const rowGaps = (totalRows - 1) * gapSize;
+    const slotHeight = (globalDeviceType === 'Phone' && isPortrait)
+        ? Math.floor((usableSpace - usableSpaceBuffer - rowGaps) / totalRows)
+        : Math.max(50, Math.floor((usableSpace - usableSpaceBuffer - rowGaps) / totalRows));
+    
+    // Calculate slot width (container width minus padding, divided by columns)
+    const containerWidth = document.querySelector('.booking-grid').offsetWidth;
+    const containerPadding = 0; // No left/right padding on booking-grid
+    const columnGaps = (columns - 1) * gapSize;
+    const slotWidth = Math.floor((containerWidth - containerPadding - columnGaps) / columns);
+    
+    // Store globally for debug info
+    window.currentSlotHeight = slotHeight;
+    window.currentSlotWidth = slotWidth;
+    
+    // Calculate total slots for logging purposes
+    const totalSlots = (morningRows * columns) + (afternoonRows * columns);
+    
+    console.log(`🎯 TIME SLOTS GENERATION:`);
+    console.log(`   Orientation: ${isPortrait ? 'Portrait' : 'Landscape'}`);
+    console.log(`   Morning Rows: ${morningRows} × ${columns} = ${morningRows * columns} slots`);
+    console.log(`   Afternoon Rows: ${afternoonRows} × ${columns} = ${afternoonRows * columns} slots`);
+    console.log(`   Total Rows: ${totalRows}`);
+    console.log(`   Total Slots: ${totalSlots}`);
+    console.log(`   Usable Space: ${usableSpace}px`);
+    console.log(`   Usable Space Buffer: ${usableSpaceBuffer}px`);
+    console.log(`   Row Gaps: ${rowGaps}px`);
+    console.log(`   Slot Height: ${slotHeight}px`);
+    console.log(`   Slot Width: ${slotWidth}px`);
+    
+    // Generate morning time slots
+    generateMorningTimeSlots(morningRows, slotHeight, isPortrait);
+    
+    // Generate afternoon time slots
+    generateAfternoonTimeSlots(afternoonRows, slotHeight, isPortrait);
+}
+
+// Function to generate morning time slots
+function generateMorningTimeSlots(rows, slotHeight, isPortrait) {
+    const morningGrid = document.getElementById('morningTimeSlots');
+    if (!morningGrid) return;
+    
+    morningGrid.innerHTML = '';
+    
+    // Morning time slots (09:00 - 12:00) - 15 minute intervals
+    const morningTimes = [
+        '09:00', '09:15', '09:30', '09:45',
+        '10:00', '10:15', '10:30', '10:45',
+        '11:00', '11:15', '11:30', '11:45'
+    ];
+    
+    // Generate morning time slots - limit by rows × columns
+    const columns = isPortrait ? 4 : 6;
+    const maxSlots = rows * columns;
+    
+    for (let i = 0; i < Math.min(morningTimes.length, maxSlots); i++) {
+        const timeSlot = document.createElement('div');
+        timeSlot.className = 'time-slot available';
+        timeSlot.style.height = slotHeight + 'px';
+        timeSlot.dataset.time = morningTimes[i];
+        
+        // Set slot content
+        timeSlot.innerHTML = `
+            <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
+                ${morningTimes[i]}
+            </div>
+        `;
+        
+        // Add click handler
+        timeSlot.onclick = function() { handleSlotClick(this); };
+        
+        morningGrid.appendChild(timeSlot);
+    }
+    
+    console.log(`🌅 Generated ${Math.min(morningTimes.length, maxSlots)} morning slots (${rows} rows × ${columns} columns)`);
+}
+
+// Function to generate afternoon time slots
+function generateAfternoonTimeSlots(rows, slotHeight, isPortrait) {
+    const afternoonGrid = document.getElementById('afternoonTimeSlots');
+    if (!afternoonGrid) return;
+    
+    afternoonGrid.innerHTML = '';
+    
+    // Afternoon time slots (14:00 - 18:00) - 15 minute intervals
+    const afternoonTimes = [
+        '14:00', '14:15', '14:30', '14:45',
+        '15:00', '15:15', '15:30', '15:45',
+        '16:00', '16:15', '16:30', '16:45',
+        '17:00', '17:15', '17:30', '17:45'
+    ];
+    
+    // Generate afternoon time slots - limit by rows × columns
+    const columns = isPortrait ? 4 : 6;
+    const maxSlots = rows * columns;
+    
+    for (let i = 0; i < Math.min(afternoonTimes.length, maxSlots); i++) {
+        const timeSlot = document.createElement('div');
+        timeSlot.className = 'time-slot available';
+        timeSlot.style.height = slotHeight + 'px';
+        timeSlot.dataset.time = afternoonTimes[i];
+        
+        // Set slot content
+        timeSlot.innerHTML = `
+            <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
+                ${afternoonTimes[i]}
+            </div>
+        `;
+        
+        // Add click handler
+        timeSlot.onclick = function() { handleSlotClick(this); };
+        
+        afternoonGrid.appendChild(timeSlot);
+    }
+    
+    console.log(`🌙 Generated ${Math.min(afternoonTimes.length, maxSlots)} afternoon slots (${rows} rows × ${columns} columns)`);
+}
+
+function calculateAvailableHeight() {
+    const viewportHeight = window.innerHeight;
+    const container = document.querySelector('.container');
+    const header = document.querySelector('.header');
+    const footer = document.querySelector('.footer-section');
+    
+    const headerHeight = header?.offsetHeight || 0;
+    const footerHeight = footer?.offsetHeight || 0;
+    const containerHeight = container?.offsetHeight || viewportHeight;
+    
+    // Calculate available height for content
+    const BUFFER_HEIGHT = 5; // Small buffer for any unaccounted spacing
+    const fixedElementsHeight = headerHeight + legendHeight + dateSelectorHeight + footerHeight;
+    availableHeight = containerHeight - fixedElementsHeight - BUFFER_HEIGHT;
+    
+    console.log(`📏 HEIGHT CALCULATION BREAKDOWN:`);
+    console.log(`   Container Height: ${containerHeight}px`);
+    console.log(`   Header Height: ${headerHeight}px`);
+    console.log(`   Legend Height: ${legendHeight}px`);
+    console.log(`   Date Selector Height: ${dateSelectorHeight}px`);
+    console.log(`   Footer Height: ${footerHeight}px`);
+    console.log(`   Fixed Elements Total: ${fixedElementsHeight}px`);
+    console.log(`   Buffer Height: ${BUFFER_HEIGHT}px`);
+    console.log(`   Available Height: ${availableHeight}px`);
+    
+    return availableHeight;
+}
+
+function getAvailableHeight() {
+    return availableHeight;
+}
+
+function calculateBookingGridHeight() {
+    const viewportHeight = window.innerHeight;
+    const container = document.querySelector('.container');
+    const header = document.querySelector('.header');
+    const footer = document.querySelector('.footer-section');
+    
+    const headerHeight = header?.offsetHeight || 0;
+    const footerHeight = footer?.offsetHeight || 0;
+    const containerHeight = container?.offsetHeight || viewportHeight;
+    
+    // Calculate available height for booking grid
+    const BUFFER_HEIGHT = 5; // Small buffer for any unaccounted spacing
+    const fixedElementsHeight = headerHeight + legendHeight + dateSelectorHeight + footerHeight;
+    bookingGridHeight = containerHeight - fixedElementsHeight - BUFFER_HEIGHT;
+    
+    // Apply height to booking grid
+    const bookingGrid = document.getElementById('bookingGrid');
+    if (bookingGrid) {
+        bookingGrid.style.height = bookingGridHeight + 'px';
+        bookingGrid.style.maxHeight = bookingGridHeight + 'px';
+        bookingGrid.style.flex = 'none'; // Override flex: 1
+        
+        
+        console.log(`📏 BOOKING GRID HEIGHT CALCULATION:`);
+        console.log(`   Container Height: ${containerHeight}px`);
+        console.log(`   Header Height: ${headerHeight}px`);
+        console.log(`   Legend Height: ${legendHeight}px`);
+        console.log(`   Date Selector Height: ${dateSelectorHeight}px`);
+        console.log(`   Footer Height: ${footerHeight}px`);
+        console.log(`   Fixed Elements Total: ${fixedElementsHeight}px`);
+        console.log(`   Buffer Height: ${BUFFER_HEIGHT}px`);
+        console.log(`   Booking Grid Height: ${bookingGridHeight}px`);
+    } else {
+        console.warn('⚠️ Booking grid element not found');
+    }
+    
+    return bookingGridHeight;
+}
+
+function getBookingGridHeight() {
+    return bookingGridHeight;
+}
+
+// ========================================
+// BOOKING FUNCTIONALITY
+// ========================================
+
+// Global variables for booking
+let currentSelectedSlot = null;
+let currentSelectedDate = null;
+let allNames = [];
+let filteredNames = [];
+let selectedIndex = -1;
+let currentBookingReferenceId = null;
+
+// Initialize booking functionality
+function initializeBooking() {
+    console.log('🎯 Initializing booking functionality...');
+    
+    // Add click handlers to all time slots
+    addSlotClickHandlers();
+    
+    // Load saved username from localStorage
+    loadSavedUsername();
+    
+    // Load names for type-ahead
+    loadNames();
+}
+
+// Add click handlers to time slots
+function addSlotClickHandlers() {
+    const timeSlots = document.querySelectorAll('.time-slot');
+    timeSlots.forEach(slot => {
+        slot.addEventListener('click', function() {
+            handleSlotClick(this);
+        });
+    });
+    console.log(`✅ Added click handlers to ${timeSlots.length} time slots`);
+}
+
+// Handle slot click
+async function handleSlotClick(slotElement) {
+    // Check if slot is already booked
+    if (slotElement.classList.contains('booked')) {
+        console.log(`❌ Slot is already booked, cannot open booking modal`);
+        return;
+    }
+    
+    // Check if slot is in the past
+    try {
+        const response = await fetch('/api/current_time');
+        const data = await response.json();
+        
+        if (data.success) {
+            const currentServerTime = data.time.total_minutes;
+            const currentServerDate = data.time.date_string;
+            const selectedDate = getSelectedDate();
+            const selectedDateISO = convertDateToISOFormat(selectedDate);
+            
+            // Only check for past slots if it's today
+            if (selectedDateISO === currentServerDate) {
+                const slotTimeStr = slotElement.dataset.time;
+                if (slotTimeStr) {
+                    const [hours, minutes] = slotTimeStr.split(':').map(Number);
+                    const slotTime = hours * 60 + minutes;
+                    
+                    // If slot is in the past, only allow booking if admin mode is on
+                    if (currentServerTime >= slotTime + 15) {
+                        if (!adminMode) {
+                            console.log(`❌ Cannot book past slot (${slotTimeStr}) as non-admin user`);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    } catch (error) {
+        console.error('❌ Error checking if slot is past:', error);
+        // Continue with booking if there's an error checking time
+    }
+    
+    // Get slot time and date
+    const slotTime = slotElement.textContent.trim();
+    const selectedDate = getSelectedDate();
+    
+    console.log(`🎯 Slot clicked: ${slotTime} on ${selectedDate}`);
+    
+    // Store current selection
+    currentSelectedSlot = slotTime;
+    currentSelectedDate = selectedDate;
+    
+    // Show booking modal
+    showBookingModal();
+}
+
+// Get currently selected date
+function getSelectedDate() {
+    const activeTab = document.querySelector('.date-tab.active');
+    if (activeTab) {
+        return activeTab.textContent.trim();
+    }
+    return 'Today'; // Default fallback
+}
+
+// Show booking modal
+function showBookingModal() {
+    const modal = document.getElementById('bookingModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        console.log('📋 Booking modal opened');
+        
+        // Generate booking reference ID when modal opens
+        currentBookingReferenceId = generateBookingReferenceId();
+        console.log('🎫 Generated booking ID:', currentBookingReferenceId);
+        
+        // Initialize type-ahead for this modal instance
+        initializeTypeahead();
+        
+        // Handle kiosk mode logic
+        const usernameInput = document.getElementById('usernameInput');
+        if (usernameInput) {
+            if (kioskMode) {
+                // In kiosk mode: always clear and focus the input
+                usernameInput.value = '';
+                console.log('🖥️ Kiosk mode: name field cleared and focused');
+                setTimeout(() => {
+                    usernameInput.focus();
+                }, 100); // Small delay to ensure modal is fully displayed
+            } else {
+                // Normal mode: focus only if empty
+                if (usernameInput.value.trim() === '') {
+                    usernameInput.focus();
+                }
+            }
+        }
+    }
+}
+
+// Close booking modal
+function closeModal() {
+    const modal = document.getElementById('bookingModal');
+    if (modal) {
+        modal.style.display = 'none';
+        console.log('📋 Booking modal closed');
+        
+        // Clear selection
+        currentSelectedSlot = null;
+        currentSelectedDate = null;
+    }
+}
+
+// Load saved username from localStorage
+function loadSavedUsername() {
+    const savedUsername = localStorage.getItem('booking_username');
+    const usernameInput = document.getElementById('usernameInput');
+    const clearButton = document.querySelector('.clear-saved-info');
+    
+    if (savedUsername && usernameInput) {
+        usernameInput.value = savedUsername;
+        if (clearButton) {
+            clearButton.classList.add('show');
+        }
+        console.log('💾 Loaded saved username:', savedUsername);
+    } else if (clearButton) {
+        clearButton.classList.remove('show');
+    }
+}
+
+// Clear saved username
+function clearSavedUsername() {
+    localStorage.removeItem('booking_username');
+    const usernameInput = document.getElementById('usernameInput');
+    const clearButton = document.querySelector('.clear-saved-info');
+    
+    if (usernameInput) {
+        usernameInput.value = '';
+        // Focus the input field after clearing
+        usernameInput.focus();
+    }
+    if (clearButton) {
+        clearButton.classList.remove('show');
+    }
+    console.log('🗑️ Cleared saved username');
+}
+
+// Generate booking reference ID
+function generateBookingReferenceId() {
+    // Valid characters: A-Z except I and O
+    const validChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    // Valid digits: 0-9 except 0 and 1
+    const validDigits = '23456789';
+    
+    // Generate random character
+    const randomChar = validChars.charAt(Math.floor(Math.random() * validChars.length));
+    
+    // Generate two random digits
+    const digit1 = validDigits.charAt(Math.floor(Math.random() * validDigits.length));
+    const digit2 = validDigits.charAt(Math.floor(Math.random() * validDigits.length));
+    
+    return randomChar + digit1 + digit2;
+}
+
+// Show confirmation modal
+function showConfirmationModal() {
+    const modal = document.getElementById('confirmationModal');
+    const referenceIdElement = document.getElementById('bookingReferenceId');
+    
+    if (modal && referenceIdElement) {
+        // Use the already generated booking ID
+        referenceIdElement.textContent = currentBookingReferenceId;
+        
+        // Show modal
+        modal.style.display = 'flex';
+        console.log('✅ Confirmation modal opened with reference ID:', currentBookingReferenceId);
+    }
+}
+
+// Close confirmation modal
+function closeConfirmationModal() {
+    const modal = document.getElementById('confirmationModal');
+    if (modal) {
+        modal.style.display = 'none';
+        console.log('📋 Confirmation modal closed');
+    }
+}
+
+// Show cancellation modal
+function showCancellationModal(booking) {
+    const modal = document.getElementById('cancellationModal');
+    const referenceIdElement = document.getElementById('cancelBookingReferenceId');
+    const completeBtn = document.getElementById('completeBtn');
+    
+    if (modal && referenceIdElement) {
+        // Set the booking reference ID
+        referenceIdElement.textContent = booking.booking_id;
+        
+        // Store the booking ID and slot info for cancellation
+        window.currentCancelBookingId = booking.booking_id;
+        window.currentCancelBookingDate = booking.slot_date;
+        window.currentCancelBookingTime = booking.slot_time;
+        
+        // Show/hide "Completed - Free Slot" button based on admin mode
+        if (completeBtn) {
+            if (adminMode) {
+                completeBtn.style.display = 'block';
+            } else {
+                completeBtn.style.display = 'none';
+            }
+        }
+        
+        // Show modal
+        modal.style.display = 'flex';
+        console.log('❌ Cancellation modal opened for booking:', booking.booking_id);
+    }
+}
+
+// Close cancellation modal
+function closeCancellationModal() {
+    const modal = document.getElementById('cancellationModal');
+    if (modal) {
+        modal.style.display = 'none';
+        console.log('📋 Cancellation modal closed');
+        
+        // Clear cancellation data
+        window.currentCancelBookingId = null;
+        window.currentCancelBookingDate = null;
+        window.currentCancelBookingTime = null;
+    }
+}
+
+// Confirm booking (placeholder for now)
+async function confirmBooking() {
+    const username = document.getElementById('usernameInput').value.trim();
+    
+    // Validate slot selection only
+    if (!currentSelectedSlot || !currentSelectedDate) {
+        alert('No slot selected');
+        return;
+    }
+    
+    // Save username to localStorage (even if empty)
+    localStorage.setItem('booking_username', username);
+    const clearButton = document.querySelector('.clear-saved-info');
+    if (clearButton) {
+        clearButton.classList.add('show');
+    }
+    
+    // Convert date format from "25 Oct (Fri)" to "2025-10-25"
+    const formattedDate = convertDateToISOFormat(currentSelectedDate);
+    
+    // Prepare booking data
+    const bookingData = {
+        booking_id: currentBookingReferenceId,
+        display_name: username,
+        slot_date: formattedDate,
+        slot_time: currentSelectedSlot,
+        device_id: getOrCreateDeviceId(),
+        kiosk_book: kioskMode ? 'True' : 'False'  // Set based on kiosk mode state
+    };
+    
+    try {
+        // Call backend API to create booking
+        const response = await fetch('/api/bookings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(bookingData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            console.log('✅ Booking created successfully:', result.booking);
+            
+            // Close booking modal
+            closeModal();
+            
+            // Show confirmation modal
+            showConfirmationModal();
+        } else {
+            console.error('❌ Booking failed:', result.message);
+            alert('Booking failed: ' + result.message);
+        }
+    } catch (error) {
+        console.error('❌ Error creating booking:', error);
+        alert('Error creating booking. Please try again.');
+    }
+}
+
+// Confirm cancellation
+async function confirmCancellation() {
+    const bookingId = window.currentCancelBookingId;
+    
+    if (!bookingId) {
+        console.error('❌ No booking ID to cancel');
+        return;
+    }
+    
+    try {
+        // Call backend API to delete booking
+        const response = await fetch(`/api/bookings/${bookingId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: 'Cancelled' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            console.log('✅ Booking cancelled successfully:', bookingId);
+            
+            // Close cancellation modal
+            closeCancellationModal();
+            
+            // The WebSocket will update the UI automatically
+        } else {
+            console.error('❌ Cancellation failed:', result.message);
+            alert('Cancellation failed: ' + result.message);
+        }
+    } catch (error) {
+        console.error('❌ Error cancelling booking:', error);
+        alert('Error cancelling booking. Please try again.');
+    }
+}
+
+// Confirm completed - same as cancellation but different intent
+async function confirmCompleted() {
+    const bookingId = window.currentCancelBookingId;
+    
+    if (!bookingId) {
+        console.error('❌ No booking ID to complete');
+        return;
+    }
+    
+    try {
+        // Call backend API to delete booking with "Completed" status
+        const response = await fetch(`/api/bookings/${bookingId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: 'Completed' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            console.log('✅ Booking completed successfully:', bookingId);
+            
+            // Close cancellation modal
+            closeCancellationModal();
+            
+            // The WebSocket will update the UI automatically
+        } else {
+            console.error('❌ Completion failed:', result.message);
+            alert('Completion failed: ' + result.message);
+        }
+    } catch (error) {
+        console.error('❌ Error completing booking:', error);
+        alert('Error completing booking. Please try again.');
+    }
+}
+
+// ========================================
+// TYPE-AHEAD FUNCTIONALITY
+// ========================================
+
+// Load names from server
+async function loadNames() {
+    try {
+        const response = await fetch('/api/names');
+        const data = await response.json();
+        
+        if (data.success) {
+            allNames = data.names;
+            console.log(`📝 Loaded ${allNames.length} names for type-ahead`);
+        } else {
+            console.error('❌ Failed to load names:', data.message);
+        }
+    } catch (error) {
+        console.error('❌ Error loading names:', error);
+    }
+}
+
+// Filter names based on input
+function filterNames(query) {
+    if (!query || query.length < 1) {
+        return [];
+    }
+    
+    const lowerQuery = query.toLowerCase();
+    return allNames.filter(name => 
+        name.toLowerCase().includes(lowerQuery)
+    ).slice(0, 10); // Limit to 10 results
+}
+
+// Show type-ahead dropdown
+function showTypeahead(names) {
+    const dropdown = document.getElementById('typeaheadDropdown');
+    if (!dropdown) return;
+    
+    if (names.length === 0) {
+        hideTypeahead();
+        return;
+    }
+    
+    // Clear existing items
+    dropdown.innerHTML = '';
+    
+    // Add filtered names
+    names.forEach((name, index) => {
+        const item = document.createElement('div');
+        item.className = 'typeahead-item';
+        item.textContent = name;
+        item.addEventListener('click', () => selectName(name));
+        dropdown.appendChild(item);
+    });
+    
+    // Show dropdown
+    dropdown.classList.add('show');
+    selectedIndex = -1;
+}
+
+// Hide type-ahead dropdown
+function hideTypeahead() {
+    const dropdown = document.getElementById('typeaheadDropdown');
+    if (dropdown) {
+        dropdown.classList.remove('show');
+        selectedIndex = -1;
+    }
+}
+
+// Select a name from dropdown
+function selectName(name) {
+    const usernameInput = document.getElementById('usernameInput');
+    if (usernameInput) {
+        usernameInput.value = name;
+        hideTypeahead();
+        console.log('✅ Selected name:', name);
+    }
+}
+
+// Handle keyboard navigation
+function handleTypeaheadKeydown(event) {
+    const dropdown = document.getElementById('typeaheadDropdown');
+    if (!dropdown || !dropdown.classList.contains('show')) {
+        return;
+    }
+    
+    const items = dropdown.querySelectorAll('.typeahead-item');
+    
+    switch (event.key) {
+        case 'ArrowDown':
+            event.preventDefault();
+            selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+            updateHighlight(items);
+            break;
+            
+        case 'ArrowUp':
+            event.preventDefault();
+            selectedIndex = Math.max(selectedIndex - 1, -1);
+            updateHighlight(items);
+            break;
+            
+        case 'Enter':
+            event.preventDefault();
+            if (selectedIndex >= 0 && items[selectedIndex]) {
+                selectName(items[selectedIndex].textContent);
+            }
+            break;
+            
+        case 'Escape':
+            hideTypeahead();
+            break;
+    }
+}
+
+// Update highlighted item
+function updateHighlight(items) {
+    items.forEach((item, index) => {
+        if (index === selectedIndex) {
+            item.classList.add('highlighted');
+        } else {
+            item.classList.remove('highlighted');
+        }
+    });
+}
+
+// Initialize type-ahead for input field
+function initializeTypeahead() {
+    const usernameInput = document.getElementById('usernameInput');
+    if (!usernameInput) return;
+    
+    // Input event for filtering
+    usernameInput.addEventListener('input', function(e) {
+        const query = e.target.value;
+        filteredNames = filterNames(query);
+        showTypeahead(filteredNames);
+    });
+    
+    // Focus event
+    usernameInput.addEventListener('focus', function(e) {
+        const query = e.target.value;
+        if (query) {
+            filteredNames = filterNames(query);
+            showTypeahead(filteredNames);
+        }
+    });
+    
+    // Blur event with delay to allow clicks
+    usernameInput.addEventListener('blur', function() {
+        setTimeout(hideTypeahead, 150);
+    });
+    
+    // Keyboard navigation
+    usernameInput.addEventListener('keydown', handleTypeaheadKeydown);
+    
+    // Enter key for booking confirmation
+    usernameInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && selectedIndex === -1) {
+            confirmBooking();
+        }
+    });
+    
+    console.log('✅ Type-ahead initialized for username input');
+}
+
+// ========================================
+// TIME VISUALIZATION (Background Color Only)
+// ========================================
+
+let currentServerTime = null;
+let currentServerDate = null;
+
+// Start time visualization
+function startTimeVisualization() {
+    // Update time visualization immediately
+    updateTimeVisualization();
+}
+
+async function updateTimeVisualization() {
+    try {
+        const response = await fetch('/api/current_time');
+        const data = await response.json();
+        
+        if (data.success) {
+            currentServerTime = data.time.total_minutes;
+            currentServerDate = data.time.date_string;
+            
+            // Get current selected date
+            const selectedDate = getSelectedDate();
+            const selectedDateISO = convertDateToISOFormat(selectedDate);
+            
+            // Only show time visualization for today (server date)
+            if (selectedDateISO !== currentServerDate) {
+                return; // Don't clear anything, just skip
+            }
+            
+            // Update background colors for all slots
+            const slots = document.querySelectorAll('.time-slot');
+            slots.forEach(slot => {
+                const timeStr = slot.dataset.time;
+                if (!timeStr) return;
+                
+                // Parse slot time
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                const slotTime = hours * 60 + minutes;
+                const slotEndTime = slotTime + 15; // 15-minute slots
+                
+                // Determine if slot is booked
+                const isBooked = slot.classList.contains('booked');
+                
+                // Only change background color, NOT innerHTML or any other properties
+                if (currentServerTime >= slotEndTime) {
+                    // Past slot - gray background
+                    slot.style.background = '#d1d5db';
+                } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
+                    // Current slot - gradient based on progress
+                    const progress = (currentServerTime - slotTime) / 15;
+                    const grayColor = '#d1d5db';
+                    
+                    if (isBooked) {
+                        // Booked slot: gray to red gradient (medium light red for better contrast)
+                        slot.style.background = `linear-gradient(to right, 
+                            ${grayColor} ${progress * 100}%, 
+                            #fecaca ${progress * 100}%)`;
+                    } else {
+                        // Available slot: gray to blue gradient (matching normal available slot)
+                        slot.style.background = `linear-gradient(to right, 
+                            ${grayColor} ${progress * 100}%, 
+                            #e0f7ff ${progress * 100}%)`;
+                    }
+                } else {
+                    // Future slot - normal background
+                    // Don't override for booked slots (keep their red gradient)
+                    if (!isBooked) {
+                        // Future free slots should have normal light blue background
+                        // Clear the inline style to let CSS handle it
+                        slot.style.background = '';
+                    }
+                }
+            });
+        }
+    } catch (error) {
+        console.error('❌ Error updating time visualization:', error);
+    }
+}
+
+// Update timeline visualization on resize
+window.addEventListener('resize', function() {
+    setTimeout(() => {
+        updateTimeVisualization();
+    }, 300);
+});

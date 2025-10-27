@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local Development
+.env
+.env.local
+*.log
+
+# Misc Directory - Configuration and Documentation
+misc/azure-container-template.json
+misc/DEPLOY_TO_AZURE.md
+misc/CONVERSATION_SUMMARY.md
+misc/*.json
+misc/*.md
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Data Files
+data/*.csv
+data/*.json
+data/display_name.txt
+
+# System Files
+.DS_Store
+Thumbs.db

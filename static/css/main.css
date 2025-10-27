@@ -1,0 +1,987 @@
+/* TechCafe Booking - New Version - Main CSS */
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+}
+
+/* Master Container */
+.container {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    
+    /* 16:9 aspect ratio constraint */
+    max-width: calc((100vh - 40px) * 16 / 9);
+    margin: 0 auto;
+}
+
+/* Date Selector */
+.date-selector {
+    padding: 10px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.date-tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: nowrap;
+}
+
+.date-tab {
+    padding: 8px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    font-weight: 500;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    font-size: 0.95rem;
+    text-align: left;
+    letter-spacing: 0.02em;
+    color: #374151;
+}
+
+.date-tab:hover {
+    border-color: #dc2626;
+    transform: translateY(-2px);
+}
+
+.date-tab.active {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+}
+
+/* Booking Grid Container */
+.booking-grid {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    padding: 0;
+    margin: 0;
+    position: relative; /* Required for absolute positioning of child elements */
+    /* Height will be calculated by JavaScript */
+}
+
+/* Hide scrollbar completely when no overflow */
+.booking-grid {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.booking-grid::-webkit-scrollbar {
+    display: none; /* WebKit browsers (Chrome, Safari, Edge) */
+}
+
+/* Time Section Styles */
+.time-section {
+    margin-bottom: 0;
+    padding: 5px 0px;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.section-title {
+    background: white;
+    padding: 5px 20px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #dc2626;
+    display: inline-block;
+    position: relative;
+    z-index: 2;
+}
+
+.section-divider {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #e5e7eb, transparent);
+    z-index: 1;
+}
+
+/* Lunch Break Styles */
+.lunch-break {
+    text-align: center;
+    margin: 5px 0;
+    padding: 8px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 8px;
+    border: 2px dashed #cbd5e1;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.lunch-break-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.lunch-break i {
+    font-size: 1.2rem;
+    color: #64748b;
+}
+
+.lunch-break-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    margin: 0;
+}
+
+/* Time Slots Grid */
+.time-slots-grid {
+    display: grid;
+    gap: 8px;
+    padding: 0 0px 10px 0px;
+    margin: 0;
+}
+
+.time-slot {
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10x;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    color: #374151;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.time-slot:hover {
+    border-color: #3b82f6;
+    background: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-align: left;
+}
+
+.time-slot.booked {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #dc2626;
+    cursor: not-allowed;
+}
+
+.time-slot.available {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+}
+
+/* Portrait Mode - 4 columns for morning (3 rows), 4 columns for afternoon (4 rows) */
+@media (orientation: portrait) {
+    .time-slots-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Landscape Mode - 6 columns for morning (2 rows), 6 columns for afternoon (3 rows) */
+@media (orientation: landscape) {
+    .time-slots-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+}
+
+/* Content area - fixed layout */
+.content-area {
+    display: flex;
+    flex-direction: column;
+    flex: 1; /* Take remaining space after header */
+    overflow: hidden; /* No scrolling on content area */
+    min-height: 0; /* Important for flex child */
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    border-radius: 20px 20px 0 0;
+}
+
+.header h1 {
+    font-size: 2.4rem; /* Updated to match base h1 */
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+/* Button Styles */
+.admin-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+.admin-btn.admin-active {
+    background: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+.admin-btn.admin-active:hover {
+    background: #059669;
+    border-color: #059669;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+}
+
+.kiosk-btn.kiosk-active {
+    background: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+.kiosk-btn.kiosk-active:hover {
+    background: #059669;
+    border-color: #059669;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+}
+
+/* Kiosk Mode Button Styles */
+.kiosk-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kiosk-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+.kiosk-btn.kiosk-active {
+    background: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+.kiosk-btn.kiosk-active:hover {
+    background: #059669;
+    border-color: #059669;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+}
+
+/* Portrait Mode Button Effects */
+@media (orientation: portrait) {
+    .kiosk-btn, .admin-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        padding: 0;
+        justify-content: center;
+    }
+    
+    .kiosk-btn span, .admin-btn span {
+        display: none;
+    }
+    
+    .kiosk-btn i, .admin-btn i {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+}
+
+/* Portrait Mode + Phone Device - Smaller Buttons */
+@media (orientation: portrait) {
+    .device-phone .kiosk-btn, 
+    .device-phone .admin-btn {
+        width: 35px;
+        height: 35px;
+        top: 12px;
+    }
+    
+    .device-phone .kiosk-btn {
+        left: 12px;
+    }
+    
+    .device-phone .admin-btn {
+        right: 12px;
+    }
+    
+    .device-phone .kiosk-btn i, 
+    .device-phone .admin-btn i {
+        font-size: 0.9rem;
+    }
+}
+
+/* Footer */
+.footer-section {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    width: calc(100vw - 40px);
+    max-width: calc((100vh - 40px) * 16 / 9);
+    margin: 0 auto;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border-radius: 0 0 20px 20px;
+    overflow: hidden;
+}
+
+.footer-content {
+    padding: 12px 20px;
+    text-align: center;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.footer-scroll-text {
+    display: inline-block;
+    padding-right: 100%;
+    animation: scroll-simple 45s linear infinite;
+    animation-timing-function: linear;
+    will-change: transform;
+}
+
+@keyframes scroll-simple {
+    0% {
+        transform: translateX(100%);
+    }
+    50% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+.footer-content small {
+    color: white;
+    font-size: 0.9rem;
+}
+
+/* Debug Screen */
+.debug-screen {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #00ff00;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.4;
+    z-index: 9999;
+    min-width: 200px;
+    display: none;
+    border: 1px solid #333;
+}
+
+.debug-screen.show {
+    display: block;
+}
+
+.debug-screen h4 {
+    margin: 0 0 8px 0;
+    color: #ffff00;
+    font-size: 14px;
+}
+
+.debug-screen .debug-item {
+    margin: 2px 0;
+}
+
+.debug-screen .debug-label {
+    color: #00ffff;
+    font-weight: bold;
+}
+
+.debug-screen .debug-value {
+    color: #ffffff;
+}
+
+/* Debug Screen Responsive Width */
+.debug-screen {
+    max-width: 300px; /* Desktop max width */
+}
+
+/* Pad Device Debug Width */
+.device-pad .debug-screen {
+    max-width: 280px;
+    right: 15px;
+}
+
+/* Phone Device Debug Width */
+.device-phone .debug-screen {
+    max-width: 250px;
+    right: 10px;
+    font-size: 11px;
+    padding: 8px;
+}
+
+/* Debug Toggle Button */
+.debug-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #333;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    z-index: 10000;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+
+.debug-toggle:hover {
+    opacity: 1;
+}
+
+/* Phone Device Styles */
+.device-phone .date-tabs {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.device-phone .date-tab {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    height: 30px;
+}
+
+.device-phone .time-slots-grid {
+    grid-template-columns: repeat(4, 1fr) !important; /* Force 4 columns on phone */
+}
+
+.device-phone .time-slot {
+    height: 64.1px; /* 449px ÷ 7 slots = 64.1px per slot */
+}
+
+.device-phone .time-text {
+    font-size: 0.9rem;
+}
+
+.device-phone .section-title {
+    font-size: 1rem;
+}
+
+@media (orientation: portrait) {
+    .time-slots {
+        grid-template-columns: repeat(4, 1fr) !important; /* Force 4 columns in portrait */
+        gap: 1px !important; /* Ultra-minimal gap for portrait */
+    }
+    
+    .time-slot {
+        padding: 8px;
+        height: 64.1px; /* 449px ÷ 7 slots = 64.1px per slot */
+    }
+    
+    .date-tab {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        height: 30px;
+    }
+}
+
+@media (orientation: landscape) {
+    .time-slots {
+        grid-template-columns: repeat(6, 1fr) !important; /* Force 6 columns in landscape */
+    }
+    
+    .time-slot {
+        padding: 12px;
+        height: 64.1px; /* 449px ÷ 7 slots = 64.1px per slot */
+    }
+}
+
+/* Device-Specific Font Overrides */
+
+/* Pad Device Font Sizes */
+.device-pad h1 {
+    font-size: 1.8rem;
+}
+
+.device-pad p {
+    font-size: 1.1rem;
+}
+
+/* Phone Device Font Sizes */
+.device-phone h1 {
+    font-size: 1.3rem;
+}
+
+.device-phone p {
+    font-size: 0.8rem;
+}
+
+/* Phone Portrait Mode - Smaller font for section title */
+.device-phone .section-title {
+    font-size: 1rem;
+}
+
+/* Slot Legend Styles - Fixed position */
+.slot-legend {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    background: #f8fafc;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #374151;
+}
+
+/* Legend text handling */
+.legend-text {
+    display: inline-block;
+}
+
+.legend-short {
+    display: none;
+}
+
+/* Show short text in portrait mode on phone */
+.device-phone .legend-full {
+    display: none;
+}
+.device-phone .legend-short {
+    display: inline;
+}
+
+.legend-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 2px solid #e5e7eb;
+}
+
+.legend-box.available {
+    background: linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%);
+    border-color: #0284c7;
+}
+
+.legend-box.booked {
+    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    border-color: #b91c1c;
+}
+
+.legend-box.time-past {
+    background: #d1d5db;
+    border-color: #e5e7eb;
+    opacity: 0.6;
+}
+
+/* Date Selector Styles - Fixed position */
+
+.date-tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: nowrap;
+}
+
+.date-tab {
+    padding: 8px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    font-weight: 500;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    font-size: 0.95rem;
+    text-align: left;
+    letter-spacing: 0.02em;
+}
+
+.date-tab:hover {
+    border-color: #dc2626;
+    transform: translateY(-2px);
+}
+
+.date-tab.active {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+}
+
+/* Booking Grid Styles - Scrollable time slots only */
+.booking-grid {
+    padding: 5px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto; /* Only time slots area scrolls */
+    min-height: 0; /* Important for flex child to be scrollable */
+    flex: 1; /* Take up remaining space */
+}
+
+.time-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 3px;
+    position: relative;
+    flex-shrink: 0; /* Prevent section headers from shrinking */
+}
+
+.section-title {
+    background: white;
+    padding: 5px 20px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #dc2626;
+    display: inline-block;
+    position: relative;
+    z-index: 2;
+}
+
+.section-divider {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #e5e7eb, transparent);
+    z-index: 1;
+}
+
+/* Lunch Break Styles - Fixed position */
+.lunch-break {
+    text-align: center;
+    margin: 0;
+    padding: 8px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 8px;
+    border: 2px dashed #cbd5e1;
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.lunch-break-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.lunch-break i {
+    font-size: 1.2rem;
+    color: #64748b;
+}
+
+.lunch-break-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    margin: 0;
+}
+
+/* Time Slots Grid - Default Landscape (6 columns) */
+.time-slots {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px; /* Ultra-minimal gap for tight layout */
+    width: 100%;
+    margin: 0;
+}
+
+/* Individual Time Slot */
+.time-slot {
+    padding: 12px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    position: relative;
+    height: 64.1px; /* 449px ÷ 7 slots = 64.1px per slot */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.time-slot:hover {
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(220, 38, 38, 0.15);
+}
+
+/* Booked slot styles - matching old version gradient red */
+.time-slot.booked {
+    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    border-color: #b91c1c;
+    cursor: not-allowed;
+    position: relative;
+}
+
+.time-slot.booked:hover {
+    border-color: #dc2626;
+    background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+    transform: none;
+    box-shadow: none;
+}
+
+/* New booking highlight: fade from darker red to normal over 5s */
+.time-slot.booked.just-booked {
+    animation: bookedFadeIn 5s ease-out forwards;
+}
+
+@keyframes bookedFadeIn {
+    0% {
+        background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+    }
+    20% {
+        background: linear-gradient(135deg, #991b1b 0%, #b91c1c 100%);
+    }
+    40% {
+        background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+    }
+    60% {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+    }
+    80% {
+        background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
+    }
+    100% {
+        background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    }
+}
+
+/* User's own booking - fluorescent green border with star icon */
+.time-slot.booked.my-device {
+    border: 3px solid #00ff00 !important;
+    box-shadow: 0 0 8px rgba(0, 255, 0, 0.6);
+    position: relative;
+}
+
+.time-slot.booked.my-device::before {
+    content: '★';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #00ff00;
+    color: black;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.time-slot.booked.my-device:hover {
+    border-color: #00ff00 !important;
+    box-shadow: 0 0 12px rgba(0, 255, 0, 0.8);
+}
+
+/* Booked slots - simple gradient red, no animation */
+
+.time-slot.available {
+    background: linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%);
+    border-color: #0284c7;
+}
+
+.time-slot.booked {
+    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    border-color: #b91c1c;
+    cursor: pointer;
+}
+
+.time-slot.time-past {
+    background: #d1d5db !important;
+    border-color: #e5e7eb !important;
+    color: #6b7280 !important;
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+}
+
+.time-slot.time-past.booked {
+    background: #d1d5db !important;
+    border-color: #e5e7eb !important;
+    color: #374151 !important; /* Override the gray text color */
+    opacity: 1 !important; /* Override the reduced opacity */
+    cursor: pointer !important; /* Allow clicking on booked past slots */
+}
+
+.time-slot.time-past:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    border-color: #e5e7eb !important;
+}
+
+.time-slot.time-past.booked:hover {
+    border-color: #e5e7eb !important;
+}
+
+.time-text {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 4px;
+}
+
+.booked-text {
+    font-size: 0.85rem;
+    color: #991b1b;
+    font-weight: 500;
+}
+
+/* Date Selector */
+.date-selector {
+    padding: 10px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.date-tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: nowrap;
+}
+
+.date-tab {
+    padding: 8px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    font-weight: 500;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    font-size: 0.95rem;
+    text-align: left;
+    letter-spacing: 0.02em;
+    color: #374151;
+}
+
+.date-tab:hover {
+    border-color: #dc2626;
+    transform: translateY(-2px);
+}
+
+.date-tab.active {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+}
+
