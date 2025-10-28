@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-function initializeApp() {
+async function initializeApp() {
     console.log('✅ App initialized successfully');
     
     // Detect device type first
@@ -80,8 +80,8 @@ function initializeApp() {
     // Measure legend height
     measureLegendHeight();
     
-    // Initialize date selector
-    initializeDateSelector();
+    // Initialize date selector (now async to load holidays)
+    await initializeDateSelector();
     
     // Note: Lunch break and section headers are content within booking grid, not fixed elements
     
@@ -547,11 +547,11 @@ window.addEventListener('orientationchange', function() {
 });
 
 // Date Selector Functions
-function initializeDateSelector() {
+async function initializeDateSelector() {
     console.log('📅 Initializing date selector...');
     
     // Update date tabs with calculated dates
-    updateDateTabs();
+    await updateDateTabs();
     
     // Add click event listeners to date tabs
     const dateTabs = document.querySelectorAll('.date-tab');
@@ -565,27 +565,143 @@ function initializeDateSelector() {
     measureDateSelectorHeight();
 }
 
-function calculateWorkingDays() {
+// Cache for public holidays
+let publicHolidaysCache = null;
+let publicHolidaysCacheYear = null;
+
+// Detect timezone and map to country code
+function getCountryCodeFromTimezone() {
+    try {
+        // Try to get timezone from Intl.DateTimeFormat
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        console.log(`📍 Detected timezone: ${timezone}`);
+        
+        // Map common timezones to country codes
+        const timezoneToCountry = {
+            'Asia/Hong_Kong': 'HK',
+            'Asia/Shanghai': 'CN',
+            'Asia/Beijing': 'CN',
+            'Asia/Tokyo': 'JP',
+            'Asia/Singapore': 'SG',
+            'Asia/Seoul': 'KR',
+            'America/New_York': 'US',
+            'America/Los_Angeles': 'US',
+            'Europe/London': 'GB',
+            'Australia/Sydney': 'AU',
+            'America/Toronto': 'CA',
+            // Add more mappings as needed
+        };
+        
+        const countryCode = timezoneToCountry[timezone] || 'HK'; // Default to HK
+        console.log(`🌍 Using country code: ${countryCode}`);
+        return countryCode;
+    } catch (error) {
+        console.warn('⚠️ Could not detect timezone, defaulting to HK');
+        return 'HK';
+    }
+}
+
+async function calculateWorkingDays() {
     const today = new Date();
     const workingDays = [];
     
-    // Find current working day (skip weekends)
-    let currentWorkingDay = new Date(today);
-    while (currentWorkingDay.getDay() === 0 || currentWorkingDay.getDay() === 6) {
-        currentWorkingDay.setDate(currentWorkingDay.getDate() + 1);
-    }
-    
-    // Calculate next 3 working days
-    let workingDay = new Date(currentWorkingDay);
-    for (let i = 0; i < 3; i++) {
-        workingDays.push(new Date(workingDay));
-        workingDay.setDate(workingDay.getDate() + 1);
-        while (workingDay.getDay() === 0 || workingDay.getDay() === 6) {
+    // Get current timezone automatically
+    try {
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const now = new Date(new Date().toLocaleString('en-US', { timeZone: timezone }));
+        
+        // Find current working day (skip weekends)
+        let currentWorkingDay = new Date(now);
+        while (currentWorkingDay.getDay() === 0 || currentWorkingDay.getDay() === 6) {
+            currentWorkingDay.setDate(currentWorkingDay.getDate() + 1);
+        }
+        
+        // Check if current day is a public holiday
+        let isPublicHoliday = await isHoliday(currentWorkingDay);
+        while (isPublicHoliday) {
+            currentWorkingDay.setDate(currentWorkingDay.getDate() + 1);
+            while (currentWorkingDay.getDay() === 0 || currentWorkingDay.getDay() === 6) {
+                currentWorkingDay.setDate(currentWorkingDay.getDate() + 1);
+            }
+            isPublicHoliday = await isHoliday(currentWorkingDay);
+        }
+        
+        // Calculate next 3 working days
+        let workingDay = new Date(currentWorkingDay);
+        for (let i = 0; i < 3; i++) {
+            workingDays.push(new Date(workingDay));
             workingDay.setDate(workingDay.getDate() + 1);
+            
+            // Skip weekends
+            while (workingDay.getDay() === 0 || workingDay.getDay() === 6) {
+                workingDay.setDate(workingDay.getDate() + 1);
+            }
+            
+            // Skip public holidays
+            while (await isHoliday(workingDay)) {
+                workingDay.setDate(workingDay.getDate() + 1);
+                while (workingDay.getDay() === 0 || workingDay.getDay() === 6) {
+                    workingDay.setDate(workingDay.getDate() + 1);
+                }
+            }
+        }
+    } catch (error) {
+        console.error('❌ Error in calculateWorkingDays:', error);
+        // Fallback to simple weekend skipping
+        let currentWorkingDay = new Date(today);
+        while (currentWorkingDay.getDay() === 0 || currentWorkingDay.getDay() === 6) {
+            currentWorkingDay.setDate(currentWorkingDay.getDate() + 1);
+        }
+        let workingDay = new Date(currentWorkingDay);
+        for (let i = 0; i < 3; i++) {
+            workingDays.push(new Date(workingDay));
+            workingDay.setDate(workingDay.getDate() + 1);
+            while (workingDay.getDay() === 0 || workingDay.getDay() === 6) {
+                workingDay.setDate(workingDay.getDate() + 1);
+            }
         }
     }
     
     return workingDays;
+}
+
+async function isHoliday(date) {
+    // Load public holidays if not cached or year changed
+    const year = date.getFullYear();
+    if (!publicHolidaysCache || publicHolidaysCacheYear !== year) {
+        try {
+            const holidays = await loadPublicHolidays(year);
+            publicHolidaysCache = holidays;
+            publicHolidaysCacheYear = year;
+        } catch (error) {
+            console.error('Error loading public holidays:', error);
+            return false; // If API fails, don't treat as holiday
+        }
+    }
+    
+    // Check if the date is a public holiday
+    const dateStr = date.toISOString().split('T')[0];
+    return publicHolidaysCache.some(holiday => holiday.date === dateStr);
+}
+
+async function loadPublicHolidays(year) {
+    try {
+        // Using Nager.Date API (free, no API key required)
+        // Get country code from timezone
+        const countryCode = getCountryCodeFromTimezone();
+        const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`);
+        if (response.ok) {
+            const holidays = await response.json();
+            console.log(`✅ Loaded ${holidays.length} public holidays for ${countryCode} in ${year}`);
+            return holidays;
+        } else {
+            console.warn(`⚠️ Failed to load public holidays, status: ${response.status}`);
+            return [];
+        }
+    } catch (error) {
+        console.error('❌ Error fetching public holidays:', error);
+        return [];
+    }
 }
 
 function formatDate(date) {
@@ -626,8 +742,8 @@ function convertDateToISOFormat(dateString) {
     return new Date().toISOString().split('T')[0];
 }
 
-function updateDateTabs() {
-    const workingDays = calculateWorkingDays();
+async function updateDateTabs() {
+    const workingDays = await calculateWorkingDays();
     const dateTabs = document.querySelectorAll('.date-tab');
     
     dateTabs.forEach((tab, index) => {
