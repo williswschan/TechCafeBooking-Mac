@@ -4,6 +4,8 @@ import os
 import json
 import csv
 from datetime import datetime
+import threading
+import time
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key-here'
@@ -278,7 +280,37 @@ def handle_leave_booking_room():
     leave_room('booking_room')
     emit('left_booking_room', {'message': 'Left booking room'})
 
+def broadcast_time_update():
+    """Broadcast current time to all connected clients"""
+    now = datetime.now()
+    time_data = {
+        'hours': now.hour,
+        'minutes': now.minute,
+        'seconds': now.second,
+        'total_minutes': now.hour * 60 + now.minute,
+        'iso_string': now.isoformat(),
+        'date_string': now.strftime('%Y-%m-%d')
+    }
+    socketio.emit('time_update', time_data)
+    print(f"Broadcasted time update: {now.strftime('%H:%M:%S')}")
+
 if __name__ == '__main__':
+    # Start time broadcast timer for real-time updates
+    def time_broadcast_timer():
+        """Broadcast time updates every 5 seconds"""
+        while True:
+            try:
+                broadcast_time_update()
+                time.sleep(5)  # Broadcast every 5 seconds
+            except Exception as e:
+                print(f"Error in time broadcast timer: {e}")
+                time.sleep(5)
+    
+    # Start time broadcast in background thread
+    timer_thread = threading.Thread(target=time_broadcast_timer, daemon=True)
+    timer_thread.start()
+    print("✅ Started time broadcast timer (every 5 seconds)")
+    
     print("🚀 Starting TechCafe Booking - New Version (Updated: 2025-10-27)")
     print("📍 Running on: http://localhost:5000")
     print("🎨 Background: Red gradient (#dc2626 to #b91c1c)")

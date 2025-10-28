@@ -206,6 +206,10 @@ function initializeWebSocket() {
             console.log('✅ Connected to booking room:', data.message);
         });
         
+        socket.on('time_update', function(data) {
+            handleTimeUpdate(data);
+        });
+        
     } catch (error) {
         console.error('❌ WebSocket initialization failed:', error);
     }
@@ -1663,6 +1667,66 @@ let currentServerDate = null;
 function startTimeVisualization() {
     // Update time visualization immediately
     updateTimeVisualization();
+}
+
+function handleTimeUpdate(data) {
+    // Handle WebSocket time_update event from server
+    currentServerTime = data.total_minutes;
+    currentServerDate = data.date_string;
+    
+    // Get current selected date
+    const selectedDate = getSelectedDate();
+    const selectedDateISO = convertDateToISOFormat(selectedDate);
+    
+    // Only show time visualization for today (server date)
+    if (selectedDateISO !== currentServerDate) {
+        return; // Don't clear anything, just skip
+    }
+    
+    // Update background colors for all slots
+    const slots = document.querySelectorAll('.time-slot');
+    slots.forEach(slot => {
+        const timeStr = slot.dataset.time;
+        if (!timeStr) return;
+        
+        // Parse slot time
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        const slotTime = hours * 60 + minutes;
+        const slotEndTime = slotTime + 15; // 15-minute slots
+        
+        // Determine if slot is booked
+        const isBooked = slot.classList.contains('booked');
+        
+        // Only change background color, NOT innerHTML or any other properties
+        if (currentServerTime >= slotEndTime) {
+            // Past slot - gray background
+            slot.style.background = '#d1d5db';
+        } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
+            // Current slot - gradient based on progress
+            const progress = (currentServerTime - slotTime) / 15;
+            const grayColor = '#d1d5db';
+            
+            if (isBooked) {
+                // Booked slot: gray to red gradient (medium light red for better contrast)
+                slot.style.background = `linear-gradient(to right, 
+                    ${grayColor} ${progress * 100}%, 
+                    #fecaca ${progress * 100}%)`;
+            } else {
+                // Available slot: gray to blue gradient (matching normal available slot)
+                slot.style.background = `linear-gradient(to right, 
+                    ${grayColor} ${progress * 100}%, 
+                    #e0f7ff ${progress * 100}%)`;
+            }
+        } else {
+            // Future slot - normal background
+            // Don't override for booked slots (keep their red gradient)
+            if (!isBooked) {
+                // Future free slots should have normal light blue background
+                // Clear the inline style to let CSS handle it
+                slot.style.background = '';
+            }
+        }
+    });
 }
 
 async function updateTimeVisualization() {
