@@ -275,11 +275,101 @@ function toggleAdminMode() {
     loadExistingBookings();
 }
 
-// Placeholder for admin modal (for future use)
+// Show admin password modal
 function showAdminModal() {
-    toggleAdminMode();
-    // TODO: Implement admin modal functionality
-    console.log('🔧 Admin modal functionality to be implemented');
+    // If already in admin mode, toggle it off
+    if (adminMode) {
+        toggleAdminMode();
+        return;
+    }
+    
+    // Show password modal
+    const modal = document.getElementById('adminPasswordModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        console.log('🔐 Admin password modal opened');
+        
+        // Focus password input
+        const passwordInput = document.getElementById('adminPasswordInput');
+        if (passwordInput) {
+            passwordInput.value = ''; // Clear any previous input
+            setTimeout(() => {
+                passwordInput.focus();
+            }, 100);
+        }
+        
+        // Hide any previous error messages
+        const errorDiv = document.getElementById('adminPasswordError');
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
+        }
+    }
+}
+
+// Confirm admin password
+function confirmAdminPassword() {
+    const passwordInput = document.getElementById('adminPasswordInput');
+    const errorDiv = document.getElementById('adminPasswordError');
+    
+    if (!passwordInput) {
+        console.error('❌ Password input not found');
+        return;
+    }
+    
+    const enteredPassword = passwordInput.value;
+    const correctPassword = ''; // Blank password for now
+    
+    if (enteredPassword === correctPassword) {
+        // Password is correct
+        console.log('✅ Admin password correct');
+        
+        // Close password modal
+        closeAdminPasswordModal();
+        
+        // Activate admin mode
+        toggleAdminMode();
+    } else {
+        // Password is incorrect
+        console.log('❌ Admin password incorrect');
+        
+        // Show error message
+        if (errorDiv) {
+            errorDiv.style.display = 'flex';
+        }
+        
+        // Clear password input
+        passwordInput.value = '';
+        passwordInput.focus();
+    }
+}
+
+// Close admin password modal
+function closeAdminPasswordModal() {
+    const modal = document.getElementById('adminPasswordModal');
+    if (modal) {
+        modal.style.display = 'none';
+        console.log('📋 Admin password modal closed');
+        
+        // Clear password input
+        const passwordInput = document.getElementById('adminPasswordInput');
+        if (passwordInput) {
+            passwordInput.value = '';
+        }
+        
+        // Hide error message
+        const errorDiv = document.getElementById('adminPasswordError');
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
+        }
+    }
+}
+
+// Handle Enter key press in admin password input
+function handleAdminPasswordKeypress(event) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        confirmAdminPassword();
+    }
 }
 
 // Update slot as booked (called from WebSocket)

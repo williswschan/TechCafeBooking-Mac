@@ -388,3 +388,51 @@
     background: #047857;
     transform: translateY(1px);
 }
+
+/* Admin Password Modal Styles */
+.admin-password-modal {
+    max-width: 450px;
+}
+
+.admin-password-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.admin-password-header i {
+    font-size: 2rem;
+    color: #dc2626;
+}
+
+.admin-password-header h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 1.5rem;
+}
+
+.admin-password-message {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 20px;
+    font-size: 1rem;
+}
+
+.password-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #dc2626;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+}
+
+.password-error i {
+    font-size: 1rem;
+}

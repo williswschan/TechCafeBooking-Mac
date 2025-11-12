@@ -216,6 +216,28 @@
             </div>
         </div>
     </div>
+
+    <!-- Admin Password Modal -->
+    <div id="adminPasswordModal" class="modal" style="display: none;">
+        <div class="modal-content admin-password-modal">
+            <div class="admin-password-header">
+                <i class="fas fa-user-shield"></i>
+                <h3>Admin Access</h3>
+            </div>
+            <p class="admin-password-message">Please enter the admin password to continue:</p>
+            <div class="input-container">
+                <input type="password" id="adminPasswordInput" placeholder="Enter admin password" autocomplete="off" onkeypress="handleAdminPasswordKeypress(event)">
+                <div id="adminPasswordError" class="password-error" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Incorrect password. Please try again.</span>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="confirmAdminPassword()">Confirm</button>
+                <button class="btn btn-secondary" onclick="closeAdminPasswordModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
     
     <!-- JavaScript Files -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
