@@ -472,7 +472,7 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
                 <div style="font-size: 0.85rem; font-weight: 600; color: #1f2937; ${italicStyle}">
                     ${slotTime}
                 </div>
-                <div style="font-size: 0.7rem; color: #6b7280; margin-top: 2px; ${italicStyle}">
+                <div style="font-size: 0.8rem; color: #dc2626; margin-top: 2px; ${italicStyle}">
                     ${displayName}
                 </div>
             `;
