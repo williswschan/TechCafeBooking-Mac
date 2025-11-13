@@ -3,7 +3,7 @@ from flask_socketio import SocketIO, emit, join_room, leave_room
 import os
 import json
 import csv
-from datetime import datetime
+from datetime import datetime, timedelta
 import threading
 import time
 
@@ -58,6 +58,38 @@ def save_bookings(bookings_data):
 def get_server_timestamp():
     """Get current server timestamp in human-readable format"""
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+def housekeep_bookings():
+    """Remove old bookings (yesterday and older) from bookings.json"""
+    try:
+        bookings_data = load_bookings()
+        original_count = len(bookings_data.get('bookings', []))
+        
+        if original_count == 0:
+            return
+        
+        # Calculate yesterday's date (YYYY-MM-DD format)
+        yesterday = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+        
+        # Filter out bookings with slot_date <= yesterday
+        bookings_data['bookings'] = [
+            booking for booking in bookings_data['bookings']
+            if booking.get('slot_date', '') > yesterday
+        ]
+        
+        removed_count = original_count - len(bookings_data['bookings'])
+        
+        if removed_count > 0:
+            if save_bookings(bookings_data):
+                print(f"🧹 Housekeeping: Removed {removed_count} old booking(s) (slot_date <= {yesterday})")
+                print(f"📊 Remaining bookings: {len(bookings_data['bookings'])}")
+            else:
+                print(f"❌ Housekeeping: Failed to save bookings after cleanup")
+        else:
+            print(f"✅ Housekeeping: No old bookings to remove (all bookings are from today or future)")
+            
+    except Exception as e:
+        print(f"❌ Error during housekeeping: {e}")
 
 def log_booking_activity(booking, status):
     """Log booking activity to CSV file based on booking date"""
@@ -328,6 +360,10 @@ def broadcast_time_update():
     print(f"Broadcasted time update: {now.strftime('%H:%M:%S')}")
 
 if __name__ == '__main__':
+    # Run housekeeping on server startup
+    print("🧹 Running housekeeping on startup...")
+    housekeep_bookings()
+    
     # Start time broadcast timer for real-time updates
     def time_broadcast_timer():
         """Broadcast time updates every 5 seconds"""
