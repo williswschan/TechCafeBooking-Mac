@@ -155,6 +155,39 @@ def get_bookings():
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
 
+@app.route('/api/completed-slots', methods=['GET'])
+def get_completed_slots():
+    """API endpoint to get list of timeslots with completed records for a given date"""
+    try:
+        date = request.args.get('date')
+        if not date:
+            return jsonify({'success': False, 'message': 'Date parameter is required'})
+        
+        # Create CSV filename based on date
+        csv_filename = f"bookings_{date}.csv"
+        csv_filepath = os.path.join('data', csv_filename)
+        
+        completed_slots = set()
+        
+        # Check if CSV file exists
+        if os.path.exists(csv_filepath):
+            with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
+                reader = csv.DictReader(csvfile)
+                for row in reader:
+                    # Check if status is "Completed" (case-insensitive)
+                    status = row.get('Status', '').strip()
+                    if status.lower() == 'completed':
+                        slot_time = row.get('Time', '').strip()
+                        if slot_time:
+                            completed_slots.add(slot_time)
+        
+        return jsonify({
+            'success': True,
+            'completed_slots': list(completed_slots)
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
+
 @app.route('/api/bookings', methods=['POST'])
 def create_booking():
     """API endpoint to create a new booking"""

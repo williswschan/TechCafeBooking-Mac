@@ -239,8 +239,53 @@ async function loadExistingBookings() {
                 }
             });
         }
+        
+        // Load completed slots indicators
+        await loadCompletedSlotsIndicators();
     } catch (error) {
         console.error('❌ Failed to load existing bookings:', error);
+    }
+}
+
+// Load completed slots indicators from CSV
+async function loadCompletedSlotsIndicators() {
+    try {
+        // Remove all existing indicators first
+        document.querySelectorAll('.time-slot .completed-indicator').forEach(indicator => {
+            indicator.remove();
+        });
+        
+        // Only show indicators in admin mode
+        if (!adminMode) {
+            return;
+        }
+        
+        // Get currently selected date
+        const selectedDate = getSelectedDate();
+        const selectedDateISO = convertDateToISOFormat(selectedDate);
+        
+        // Fetch completed slots for this date
+        const response = await fetch(`/api/completed-slots?date=${selectedDateISO}`);
+        const data = await response.json();
+        
+        if (data.success && data.completed_slots) {
+            console.log(`✅ Loaded ${data.completed_slots.length} completed slots for ${selectedDateISO}`);
+            
+            // Add indicators to slots with completed records (only in admin mode)
+            data.completed_slots.forEach(slotTime => {
+                const slotElement = document.querySelector(`[data-time="${slotTime}"]`);
+                if (slotElement) {
+                    // Check if indicator already exists
+                    if (!slotElement.querySelector('.completed-indicator')) {
+                        const indicator = document.createElement('div');
+                        indicator.className = 'completed-indicator';
+                        slotElement.appendChild(indicator);
+                    }
+                }
+            });
+        }
+    } catch (error) {
+        console.error('❌ Failed to load completed slots indicators:', error);
     }
 }
 
@@ -273,6 +318,9 @@ function toggleAdminMode() {
     
     // Reload bookings to update slot display (show/hide names)
     loadExistingBookings();
+    
+    // Update completed slots indicators (show/hide dots based on admin mode)
+    loadCompletedSlotsIndicators();
 }
 
 // Show admin password modal
@@ -1021,6 +1069,9 @@ function generateTimeSlots() {
     
     // Generate afternoon time slots
     generateAfternoonTimeSlots(afternoonRows, slotHeight, isPortrait);
+    
+    // Load completed slots indicators after generating slots
+    loadCompletedSlotsIndicators();
 }
 
 // Function to generate morning time slots
@@ -1570,6 +1621,9 @@ async function confirmCompleted() {
             
             // Close cancellation modal
             closeCancellationModal();
+            
+            // Reload completed slots indicators to show the new completed record
+            await loadCompletedSlotsIndicators();
             
             // The WebSocket will update the UI automatically
         } else {

@@ -811,6 +811,19 @@ body {
     flex-shrink: 0;
 }
 
+/* Completed indicator circle in top left corner */
+.time-slot .completed-indicator {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 8px;
+    height: 8px;
+    background-color: #10b981; /* Green color for completed */
+    border-radius: 50%;
+    z-index: 2;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
 .time-slot:hover {
     border-color: #dc2626;
     transform: translateY(-2px);
