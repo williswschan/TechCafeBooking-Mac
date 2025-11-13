@@ -477,10 +477,13 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
                 </div>
             `;
         } else {
-            // Normal mode: show only time
+            // Normal mode: show time and "Booked" text
             slotElement.innerHTML = `
                 <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
                     ${slotTime}
+                </div>
+                <div style="font-size: 0.7rem; color: #6b7280; margin-top: 2px;">
+                    Booked
                 </div>
             `;
         }
