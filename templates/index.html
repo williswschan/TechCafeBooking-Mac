@@ -157,19 +157,20 @@
     <div id="bookingModal" class="modal" style="display: none;">
         <div class="modal-content">
             <h3><i class="fas fa-user-plus"></i> Book Your Slot</h3>
-            <p class="privacy-notice"><strong>⚠️ Your name will be shown publicly. Leave empty for privacy.</strong></p>
-            <div class="input-container">
-                <input type="text" id="usernameInput" placeholder="Enter your name (optional)" maxlength="50" autocomplete="off">
-                <div id="typeaheadDropdown" class="typeahead-dropdown"></div>
+            <div class="swipe-verification-container">
+                <p class="swipe-instruction">Swipe to verify you're human</p>
+                <div class="swipe-slider">
+                    <div class="swipe-track">
+                        <div class="swipe-handle" id="swipeHandle">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        <div class="swipe-text">Slide to confirm</div>
+                    </div>
+                </div>
             </div>
             <div class="modal-buttons">
-                <button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+                <button class="btn btn-primary" id="confirmBookingBtn" onclick="confirmBooking()" disabled>Confirm Booking</button>
                 <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-            </div>
-            <div class="clear-saved-info">
-                <button class="btn btn-clear" onclick="clearSavedUsername()">
-                    <i class="fas fa-trash-alt"></i> Clear Saved Name
-                </button>
             </div>
         </div>
     </div>

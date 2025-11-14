@@ -1239,10 +1239,8 @@ function getBookingGridHeight() {
 // Global variables for booking
 let currentSelectedSlot = null;
 let currentSelectedDate = null;
-let allNames = [];
-let filteredNames = [];
-let selectedIndex = -1;
 let currentBookingReferenceId = null;
+let swipeVerified = false;
 
 // Initialize booking functionality
 function initializeBooking() {
@@ -1251,11 +1249,8 @@ function initializeBooking() {
     // Add click handlers to all time slots
     addSlotClickHandlers();
     
-    // Load saved username from localStorage
-    loadSavedUsername();
-    
-    // Load names for type-ahead
-    loadNames();
+    // Initialize swipe verification
+    initializeSwipeVerification();
 }
 
 // Add click handlers to time slots
@@ -1344,26 +1339,8 @@ function showBookingModal() {
         currentBookingReferenceId = generateBookingReferenceId();
         console.log('🎫 Generated booking ID:', currentBookingReferenceId);
         
-        // Initialize type-ahead for this modal instance
-        initializeTypeahead();
-        
-        // Handle kiosk mode logic
-        const usernameInput = document.getElementById('usernameInput');
-        if (usernameInput) {
-            if (kioskMode) {
-                // In kiosk mode: always clear and focus the input
-                usernameInput.value = '';
-                console.log('🖥️ Kiosk mode: name field cleared and focused');
-                setTimeout(() => {
-                    usernameInput.focus();
-                }, 100); // Small delay to ensure modal is fully displayed
-            } else {
-                // Normal mode: focus only if empty
-                if (usernameInput.value.trim() === '') {
-                    usernameInput.focus();
-                }
-            }
-        }
+        // Reset swipe verification
+        resetSwipeVerification();
     }
 }
 
@@ -1377,41 +1354,10 @@ function closeModal() {
         // Clear selection
         currentSelectedSlot = null;
         currentSelectedDate = null;
+        
+        // Reset swipe verification
+        resetSwipeVerification();
     }
-}
-
-// Load saved username from localStorage
-function loadSavedUsername() {
-    const savedUsername = localStorage.getItem('booking_username');
-    const usernameInput = document.getElementById('usernameInput');
-    const clearButton = document.querySelector('.clear-saved-info');
-    
-    if (savedUsername && usernameInput) {
-        usernameInput.value = savedUsername;
-        if (clearButton) {
-            clearButton.classList.add('show');
-        }
-        console.log('💾 Loaded saved username:', savedUsername);
-    } else if (clearButton) {
-        clearButton.classList.remove('show');
-    }
-}
-
-// Clear saved username
-function clearSavedUsername() {
-    localStorage.removeItem('booking_username');
-    const usernameInput = document.getElementById('usernameInput');
-    const clearButton = document.querySelector('.clear-saved-info');
-    
-    if (usernameInput) {
-        usernameInput.value = '';
-        // Focus the input field after clearing
-        usernameInput.focus();
-    }
-    if (clearButton) {
-        clearButton.classList.remove('show');
-    }
-    console.log('🗑️ Cleared saved username');
 }
 
 // Generate booking reference ID
@@ -1501,7 +1447,11 @@ function closeCancellationModal() {
 
 // Confirm booking (placeholder for now)
 async function confirmBooking() {
-    const username = document.getElementById('usernameInput').value.trim();
+    // Validate swipe verification
+    if (!swipeVerified) {
+        alert('Please complete the verification by swiping the slider');
+        return;
+    }
     
     // Validate slot selection only
     if (!currentSelectedSlot || !currentSelectedDate) {
@@ -1509,20 +1459,13 @@ async function confirmBooking() {
         return;
     }
     
-    // Save username to localStorage (even if empty)
-    localStorage.setItem('booking_username', username);
-    const clearButton = document.querySelector('.clear-saved-info');
-    if (clearButton) {
-        clearButton.classList.add('show');
-    }
-    
     // Convert date format from "25 Oct (Fri)" to "2025-10-25"
     const formattedDate = convertDateToISOFormat(currentSelectedDate);
     
-    // Prepare booking data
+    // Prepare booking data (no username for privacy)
     const bookingData = {
         booking_id: currentBookingReferenceId,
-        display_name: username,
+        display_name: '',  // Empty for privacy
         slot_date: formattedDate,
         slot_time: currentSelectedSlot,
         device_id: getOrCreateDeviceId(),
@@ -1639,167 +1582,179 @@ async function confirmCompleted() {
 }
 
 // ========================================
-// TYPE-AHEAD FUNCTIONALITY
+// SWIPE VERIFICATION
 // ========================================
 
-// Load names from server
-async function loadNames() {
-    try {
-        const response = await fetch('/api/names');
-        const data = await response.json();
+// Reset swipe verification
+function resetSwipeVerification() {
+    swipeVerified = false;
+    const handle = document.getElementById('swipeHandle');
+    const confirmBtn = document.getElementById('confirmBookingBtn');
+    
+    if (handle) {
+        handle.style.left = '4px';
+        handle.innerHTML = '<i class="fas fa-arrow-right"></i>';
+    }
+    
+    if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.classList.add('btn-disabled');
+    }
+}
+
+// Initialize swipe verification
+function initializeSwipeVerification() {
+    const handle = document.getElementById('swipeHandle');
+    const track = document.querySelector('.swipe-track');
+    if (!handle || !track) return;
+    
+    let isDragging = false;
+    let startX = 0;
+    let initialHandleLeft = 4; // Always start at 4px
+    let currentX = 0;
+    let hasMoved = false; // Track if user has actually dragged
+    
+    // Calculate dimensions - use a function to recalculate on each drag start
+    function getDimensions() {
+        const trackWidth = track.offsetWidth;
+        const handleWidth = handle.offsetWidth;
+        const maxDistance = trackWidth - handleWidth - 8; // 8px for padding (4px on each side)
+        const completionThreshold = maxDistance * 0.92; // Require 92% of the track to be swiped
+        return { trackWidth, handleWidth, maxDistance, completionThreshold };
+    }
+    
+    // Mouse events
+    handle.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        hasMoved = false;
+        // Get actual current position from computed style
+        const currentLeft = parseFloat(getComputedStyle(handle).left) || 4;
+        initialHandleLeft = currentLeft;
+        startX = e.clientX;
+        handle.style.transition = 'none';
+        e.preventDefault();
+        e.stopPropagation();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
         
-        if (data.success) {
-            allNames = data.names;
-            console.log(`📝 Loaded ${allNames.length} names for type-ahead`);
-        } else {
-            console.error('❌ Failed to load names:', data.message);
+        const { maxDistance, completionThreshold } = getDimensions();
+        const deltaX = e.clientX - startX;
+        
+        // Only allow movement if there's actual drag (at least 5px movement)
+        if (Math.abs(deltaX) > 5) {
+            hasMoved = true;
         }
-    } catch (error) {
-        console.error('❌ Error loading names:', error);
-    }
-}
-
-// Filter names based on input
-function filterNames(query) {
-    if (!query || query.length < 1) {
-        return [];
-    }
-    
-    const lowerQuery = query.toLowerCase();
-    return allNames.filter(name => 
-        name.toLowerCase().includes(lowerQuery)
-    ).slice(0, 10); // Limit to 10 results
-}
-
-// Show type-ahead dropdown
-function showTypeahead(names) {
-    const dropdown = document.getElementById('typeaheadDropdown');
-    if (!dropdown) return;
-    
-    if (names.length === 0) {
-        hideTypeahead();
-        return;
-    }
-    
-    // Clear existing items
-    dropdown.innerHTML = '';
-    
-    // Add filtered names
-    names.forEach((name, index) => {
-        const item = document.createElement('div');
-        item.className = 'typeahead-item';
-        item.textContent = name;
-        item.addEventListener('click', () => selectName(name));
-        dropdown.appendChild(item);
-    });
-    
-    // Show dropdown
-    dropdown.classList.add('show');
-    selectedIndex = -1;
-}
-
-// Hide type-ahead dropdown
-function hideTypeahead() {
-    const dropdown = document.getElementById('typeaheadDropdown');
-    if (dropdown) {
-        dropdown.classList.remove('show');
-        selectedIndex = -1;
-    }
-}
-
-// Select a name from dropdown
-function selectName(name) {
-    const usernameInput = document.getElementById('usernameInput');
-    if (usernameInput) {
-        usernameInput.value = name;
-        hideTypeahead();
-        console.log('✅ Selected name:', name);
-    }
-}
-
-// Handle keyboard navigation
-function handleTypeaheadKeydown(event) {
-    const dropdown = document.getElementById('typeaheadDropdown');
-    if (!dropdown || !dropdown.classList.contains('show')) {
-        return;
-    }
-    
-    const items = dropdown.querySelectorAll('.typeahead-item');
-    
-    switch (event.key) {
-        case 'ArrowDown':
-            event.preventDefault();
-            selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
-            updateHighlight(items);
-            break;
+        
+        // Only update position if user has actually dragged
+        if (hasMoved) {
+            currentX = initialHandleLeft + deltaX;
+            currentX = Math.max(4, Math.min(currentX, maxDistance));
+            handle.style.left = currentX + 'px';
             
-        case 'ArrowUp':
-            event.preventDefault();
-            selectedIndex = Math.max(selectedIndex - 1, -1);
-            updateHighlight(items);
-            break;
-            
-        case 'Enter':
-            event.preventDefault();
-            if (selectedIndex >= 0 && items[selectedIndex]) {
-                selectName(items[selectedIndex].textContent);
+            // Check if completed - require at least 92% of the track AND actual movement
+            if (currentX >= completionThreshold && hasMoved) {
+                completeSwipeVerification();
             }
-            break;
+        }
+    });
+    
+    document.addEventListener('mouseup', () => {
+        if (isDragging) {
+            isDragging = false;
+            hasMoved = false;
+            handle.style.transition = 'left 0.3s ease';
             
-        case 'Escape':
-            hideTypeahead();
-            break;
+            // If not completed, snap back
+            if (!swipeVerified) {
+                handle.style.left = '4px';
+            }
+        }
+    });
+    
+    // Touch events for mobile
+    handle.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        hasMoved = false;
+        // Get actual current position from computed style
+        const currentLeft = parseFloat(getComputedStyle(handle).left) || 4;
+        initialHandleLeft = currentLeft;
+        startX = e.touches[0].clientX;
+        handle.style.transition = 'none';
+        e.preventDefault();
+        e.stopPropagation();
+    });
+    
+    document.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        
+        const { maxDistance, completionThreshold } = getDimensions();
+        const deltaX = e.touches[0].clientX - startX;
+        
+        // Only allow movement if there's actual drag (at least 5px movement)
+        if (Math.abs(deltaX) > 5) {
+            hasMoved = true;
+        }
+        
+        // Only update position if user has actually dragged
+        if (hasMoved) {
+            currentX = initialHandleLeft + deltaX;
+            currentX = Math.max(4, Math.min(currentX, maxDistance));
+            handle.style.left = currentX + 'px';
+            
+            // Check if completed - require at least 92% of the track AND actual movement
+            if (currentX >= completionThreshold && hasMoved) {
+                completeSwipeVerification();
+            }
+        }
+    });
+    
+    document.addEventListener('touchend', () => {
+        if (isDragging) {
+            isDragging = false;
+            hasMoved = false;
+            handle.style.transition = 'left 0.3s ease';
+            
+            // If not completed, snap back
+            if (!swipeVerified) {
+                handle.style.left = '4px';
+            }
+        }
+    });
+    
+    // Prevent accidental clicks from completing
+    handle.addEventListener('click', (e) => {
+        if (!swipeVerified) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+}
+
+// Complete swipe verification
+function completeSwipeVerification() {
+    if (swipeVerified) return;
+    
+    swipeVerified = true;
+    const handle = document.getElementById('swipeHandle');
+    const track = document.querySelector('.swipe-track');
+    const confirmBtn = document.getElementById('confirmBookingBtn');
+    
+    if (handle && track) {
+        const trackWidth = track.offsetWidth;
+        const handleWidth = handle.offsetWidth;
+        handle.style.left = (trackWidth - handleWidth - 4) + 'px';
+        handle.style.transition = 'left 0.3s ease';
+        handle.innerHTML = '<i class="fas fa-check"></i>';
     }
-}
-
-// Update highlighted item
-function updateHighlight(items) {
-    items.forEach((item, index) => {
-        if (index === selectedIndex) {
-            item.classList.add('highlighted');
-        } else {
-            item.classList.remove('highlighted');
-        }
-    });
-}
-
-// Initialize type-ahead for input field
-function initializeTypeahead() {
-    const usernameInput = document.getElementById('usernameInput');
-    if (!usernameInput) return;
     
-    // Input event for filtering
-    usernameInput.addEventListener('input', function(e) {
-        const query = e.target.value;
-        filteredNames = filterNames(query);
-        showTypeahead(filteredNames);
-    });
+    if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('btn-disabled');
+    }
     
-    // Focus event
-    usernameInput.addEventListener('focus', function(e) {
-        const query = e.target.value;
-        if (query) {
-            filteredNames = filterNames(query);
-            showTypeahead(filteredNames);
-        }
-    });
-    
-    // Blur event with delay to allow clicks
-    usernameInput.addEventListener('blur', function() {
-        setTimeout(hideTypeahead, 150);
-    });
-    
-    // Keyboard navigation
-    usernameInput.addEventListener('keydown', handleTypeaheadKeydown);
-    
-    // Enter key for booking confirmation
-    usernameInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter' && selectedIndex === -1) {
-            confirmBooking();
-        }
-    });
-    
-    console.log('✅ Type-ahead initialized for username input');
+    console.log('✅ Swipe verification completed');
 }
 
 // ========================================

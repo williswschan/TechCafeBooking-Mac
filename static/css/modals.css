@@ -39,6 +39,81 @@
     color: #dc2626;
 }
 
+/* Swipe Verification Styles */
+.swipe-verification-container {
+    margin: 25px 0;
+}
+
+.swipe-instruction {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin: 0 0 15px 0;
+}
+
+.swipe-slider {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.swipe-track {
+    position: relative;
+    width: 100%;
+    height: 50px;
+    background: #f3f4f6;
+    border: 2px solid #e5e7eb;
+    border-radius: 25px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.swipe-handle {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 42px;
+    height: 42px;
+    background: #dc2626;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+    cursor: grab;
+    z-index: 2;
+    transition: left 0.3s ease, background 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.swipe-handle:active {
+    cursor: grabbing;
+}
+
+.swipe-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #6b7280;
+    font-size: 0.9rem;
+    font-weight: 500;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Disabled button style */
+.btn-disabled {
+    background: #9ca3af !important;
+    color: #ffffff !important;
+    cursor: not-allowed !important;
+    opacity: 0.6;
+}
+
+.btn-disabled:hover {
+    background: #9ca3af !important;
+    transform: none !important;
+}
+
 .privacy-notice {
     background: #fff3cd;
     border: 1px solid #ffeaa7;
@@ -125,72 +200,6 @@
     width: 100%;
 }
 
-.btn-clear {
-    background: #dc2626;
-    color: white;
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 auto;
-}
-
-.btn-clear:hover {
-    background: #b91c1c;
-}
-
-.clear-saved-info {
-    display: none;
-}
-
-.clear-saved-info.show {
-    display: block;
-}
-
-/* Type-ahead Dropdown Styles */
-.typeahead-dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: white;
-    border: 2px solid #e5e7eb;
-    border-top: none;
-    border-radius: 0 0 6px 6px;
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: 1000;
-    display: none;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    text-align: left;
-}
-
-.typeahead-dropdown.show {
-    display: block;
-}
-
-.typeahead-item {
-    padding: 10px 12px;
-    cursor: pointer;
-    border-bottom: 1px solid #f3f4f6;
-    transition: background-color 0.2s ease;
-    font-size: 0.95rem;
-    text-align: left;
-}
-
-.typeahead-item:hover {
-    background-color: #f9fafb;
-}
-
-.typeahead-item:last-child {
-    border-bottom: none;
-}
-
-.typeahead-item.highlighted {
-    background-color: #dc2626;
-    color: white;
-}
 
 /* ========================================
    BOOKING CONFIRMATION MODAL STYLES

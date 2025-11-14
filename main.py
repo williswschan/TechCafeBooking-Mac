@@ -144,20 +144,6 @@ def log_booking_activity(booking, status):
 def index():
     return render_template('index.html')
 
-@app.route('/api/names')
-def get_names():
-    """API endpoint to get list of names for type-ahead"""
-    try:
-        names_file = os.path.join('data', 'display_name.txt')
-        if os.path.exists(names_file):
-            with open(names_file, 'r', encoding='utf-8') as f:
-                names = [line.strip() for line in f if line.strip()]
-            return jsonify({'success': True, 'names': names})
-        else:
-            return jsonify({'success': False, 'message': 'Names file not found'})
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)})
-
 @app.route('/api/current_time')
 def get_current_time():
     """API endpoint to get current server time in minutes since midnight"""
