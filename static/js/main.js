@@ -1033,7 +1033,7 @@ function generateTimeSlots() {
     
     // Calculate slot height accounting for gaps
     const gapSize = 8; // 8px gap between slots
-    const columns = isPortrait ? 4 : 6;
+    const columns = isPortrait ? 3 : 5;
     
     // Calculate height per row (which becomes height per slot)
     const usableSpaceBuffer = 38;
@@ -1084,15 +1084,15 @@ function generateMorningTimeSlots(rows, slotHeight, isPortrait) {
     
     morningGrid.innerHTML = '';
     
-    // Morning time slots (09:00 - 12:00) - 15 minute intervals
+    // Morning time slots (09:30 - 12:00) - 15 minute intervals
     const morningTimes = [
-        '09:00', '09:15', '09:30', '09:45',
+        '09:30', '09:45',
         '10:00', '10:15', '10:30', '10:45',
         '11:00', '11:15', '11:30', '11:45'
     ];
     
     // Generate morning time slots - limit by rows × columns
-    const columns = isPortrait ? 4 : 6;
+    const columns = isPortrait ? 3 : 5;
     const maxSlots = rows * columns;
     
     for (let i = 0; i < Math.min(morningTimes.length, maxSlots); i++) {
@@ -1124,16 +1124,15 @@ function generateAfternoonTimeSlots(rows, slotHeight, isPortrait) {
     
     afternoonGrid.innerHTML = '';
     
-    // Afternoon time slots (14:00 - 18:00) - 15 minute intervals
+    // Afternoon time slots (14:00 - 16:45) - 15 minute intervals
     const afternoonTimes = [
         '14:00', '14:15', '14:30', '14:45',
         '15:00', '15:15', '15:30', '15:45',
-        '16:00', '16:15', '16:30', '16:45',
-        '17:00', '17:15', '17:30', '17:45'
+        '16:00', '16:15', '16:30', '16:45'
     ];
     
     // Generate afternoon time slots - limit by rows × columns
-    const columns = isPortrait ? 4 : 6;
+    const columns = isPortrait ? 3 : 5;
     const maxSlots = rows * columns;
     
     for (let i = 0; i < Math.min(afternoonTimes.length, maxSlots); i++) {

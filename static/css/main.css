@@ -210,17 +210,17 @@ body {
     color: #166534;
 }
 
-/* Portrait Mode - 4 columns for morning (3 rows), 4 columns for afternoon (4 rows) */
+/* Portrait Mode - 3 columns for morning (3 rows), 3 columns for afternoon (4 rows) */
 @media (orientation: portrait) {
     .time-slots-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
-/* Landscape Mode - 6 columns for morning (2 rows), 6 columns for afternoon (3 rows) */
+/* Landscape Mode - 5 columns for morning (2 rows), 5 columns for afternoon (3 rows) */
 @media (orientation: landscape) {
     .time-slots-grid {
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(5, 1fr);
     }
 }
 
@@ -534,7 +534,7 @@ body {
 }
 
 .device-phone .time-slots-grid {
-    grid-template-columns: repeat(4, 1fr) !important; /* Force 4 columns on phone */
+    grid-template-columns: repeat(3, 1fr) !important; /* Force 3 columns on phone */
 }
 
 .device-phone .time-slot {
@@ -551,7 +551,7 @@ body {
 
 @media (orientation: portrait) {
     .time-slots {
-        grid-template-columns: repeat(4, 1fr) !important; /* Force 4 columns in portrait */
+        grid-template-columns: repeat(3, 1fr) !important; /* Force 3 columns in portrait */
         gap: 1px !important; /* Ultra-minimal gap for portrait */
     }
     
@@ -569,7 +569,7 @@ body {
 
 @media (orientation: landscape) {
     .time-slots {
-        grid-template-columns: repeat(6, 1fr) !important; /* Force 6 columns in landscape */
+        grid-template-columns: repeat(5, 1fr) !important; /* Force 5 columns in landscape */
     }
     
     .time-slot {
@@ -778,10 +778,10 @@ body {
     margin: 0;
 }
 
-/* Time Slots Grid - Default Landscape (6 columns) */
+/* Time Slots Grid - Default Landscape (5 columns) */
 .time-slots {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 2px; /* Ultra-minimal gap for tight layout */
     width: 100%;
     margin: 0;
