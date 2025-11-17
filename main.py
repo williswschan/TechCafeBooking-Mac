@@ -471,7 +471,7 @@ if __name__ == '__main__':
     print("✅ Started time broadcast timer (every 5 seconds)")
     
     print("🚀 Starting TechCafe Booking - New Version (Updated: 2025-10-27)")
-    print("📍 Running on: http://localhost:5000")
+    print("📍 Running on: http://0.0.0.0:80")
     print("🎨 Background: Red gradient (#dc2626 to #b91c1c)")
     print("🔌 WebSocket support enabled")
-    socketio.run(app, host='0.0.0.0', port=5000, debug=True, allow_unsafe_werkzeug=True)
+    socketio.run(app, host='0.0.0.0', port=80, debug=True, allow_unsafe_werkzeug=True)

@@ -71,9 +71,6 @@ async function initializeApp() {
     // Initialize WebSocket connection
     initializeWebSocket();
     
-    // Load existing bookings
-    loadExistingBookings();
-    
     // Initialize footer animation
     initializeFooterAnimation();
     
@@ -96,6 +93,9 @@ async function initializeApp() {
     
     // Generate time slots
     generateTimeSlots();
+    
+    // Load existing bookings (must be after generateTimeSlots so slots exist in DOM)
+    await loadExistingBookings();
     
     // Initialize booking functionality
     initializeBooking();
@@ -464,15 +464,14 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
         
         // Update slot content based on admin mode
         if (adminMode) {
-            // In admin mode: show booking name (or "Booked" in italic if empty)
+            // In admin mode: show booking name (or "Booked" if empty)
             const displayName = booking.display_name || 'Booked';
-            const italicStyle = booking.display_name ? '' : 'font-style: italic;';
             
             slotElement.innerHTML = `
-                <div style="font-size: 0.85rem; font-weight: 600; color: #1f2937; ${italicStyle}">
+                <div style="font-size: 0.85rem; font-weight: bold; color: #1f2937;">
                     ${slotTime}
                 </div>
-                <div style="font-size: 0.8rem; color: #dc2626; margin-top: 2px; ${italicStyle}">
+                <div style="font-size: 0.8rem; color: #dc2626; margin-top: 2px; font-weight: bold;">
                     ${displayName}
                 </div>
             `;

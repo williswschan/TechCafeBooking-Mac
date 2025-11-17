@@ -603,6 +603,22 @@ body {
     font-size: 1rem;
 }
 
+/* Desktop Device Font Sizes - Larger font for timeslots */
+/* Free slots (only one div) - use larger font */
+.device-desktop .time-slot > div:only-child {
+    font-size: 1.3rem !important; /* Slot time for free slots */
+}
+
+/* Booked slots - time (first div) */
+.device-desktop .time-slot > div:first-child:not(:only-child) {
+    font-size: 1.3rem !important; /* Slot time (e.g., 10:45) */
+}
+
+/* Booked slots - status/name (last div, but not only child) */
+.device-desktop .time-slot > div:last-child:not(:only-child) {
+    font-size: 1.1rem !important; /* Slot status (e.g., "Booked") or display name */
+}
+
 /* Slot Legend Styles - Fixed position */
 .slot-legend {
     display: flex;
