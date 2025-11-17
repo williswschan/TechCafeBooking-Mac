@@ -1622,16 +1622,16 @@ async function submitCompletion(event) {
         return;
     }
     
-    const bookedByInput = document.getElementById('completionBookedBy');
+    const remarkInput = document.getElementById('completionBookedBy');
     const closureSelect = document.getElementById('completionClosure');
     
-    if (!bookedByInput || !closureSelect) {
+    if (!remarkInput || !closureSelect) {
         console.error('❌ Completion form elements not found');
         alert('Error: Form elements not found. Please refresh the page.');
         return;
     }
     
-    const bookedBy = bookedByInput.value.trim();
+    const remark = remarkInput.value.trim();
     const closure = closureSelect.value;
     
     // Closure is required
@@ -1642,7 +1642,7 @@ async function submitCompletion(event) {
     }
     
     try {
-        console.log('🔄 Submitting completion for booking:', bookingId, 'with closure:', closure);
+        console.log('🔄 Submitting completion for booking:', bookingId, 'with closure:', closure, 'and remark:', remark);
         
         // Call backend API to delete booking with "Completed" status and details
         const response = await fetch(`/api/bookings/${bookingId}`, {
@@ -1652,7 +1652,7 @@ async function submitCompletion(event) {
             },
             body: JSON.stringify({ 
                 status: 'Completed',
-                booked_by: bookedBy,
+                remark: remark,
                 closure: closure
             })
         });

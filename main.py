@@ -91,7 +91,7 @@ def housekeep_bookings():
     except Exception as e:
         print(f"❌ Error during housekeeping: {e}")
 
-def log_booking_activity(booking, status, closure=''):
+def log_booking_activity(booking, status, closure='', remark=''):
     """Log booking activity to CSV file based on booking date.
     If status is 'Completed' and closure is provided, check for existing Completed record
     without closure and update it instead of creating a new row.
@@ -105,8 +105,8 @@ def log_booking_activity(booking, status, closure=''):
         csv_filename = f"bookings_{slot_date}.csv"
         csv_filepath = os.path.join('data', csv_filename)
         
-        # CSV headers with new event datetime column and closure
-        headers = ['Event Timestamp', 'Date', 'Time', 'Booked By', 'Booking ID', 'Device ID', 'Booked At', 'Status', 'Closure']
+        # CSV headers with new event datetime column, closure, and remark
+        headers = ['Event Timestamp', 'Date', 'Time', 'Booking ID', 'Device ID', 'Booked At', 'Status', 'Closure', 'Remark']
         
         # Check if file exists
         file_exists = os.path.exists(csv_filepath)
@@ -127,9 +127,9 @@ def log_booking_activity(booking, status, closure=''):
                             not row.get('Closure', '').strip()):
                             # Update this row with the closure value
                             row['Closure'] = closure
-                            # Update Booked By if provided
-                            if booking.get('display_name'):
-                                row['Booked By'] = booking.get('display_name', '')
+                            # Update Remark if provided
+                            if remark:
+                                row['Remark'] = remark
                             found_existing = True
                         rows.append(row)
                 
@@ -155,7 +155,6 @@ def log_booking_activity(booking, status, closure=''):
                 writer.writerow(headers)
             
             # Write booking record
-            display_name = booking.get('display_name', '')
             device_id = booking.get('device_id', '')
             slot_time = booking.get('slot_time', '')
             created_at = booking.get('created_at', '')
@@ -164,12 +163,12 @@ def log_booking_activity(booking, status, closure=''):
                 event_timestamp,  # New column: when this event occurred
                 slot_date,
                 slot_time,
-                display_name,
                 booking_id,
                 device_id,
                 created_at,
                 status,
-                closure  # Closure category
+                closure,  # Closure category
+                remark  # Remark
             ])
         
         print(f"✅ Logged {status} activity to {csv_filepath}")
@@ -388,16 +387,12 @@ def delete_booking(booking_id):
                 # For now, defaulting to 'Cancelled' - will be updated based on button clicked
                 request_data = request.get_json() if request.is_json else {}
                 status = request_data.get('status', 'Cancelled')
-                booked_by = request_data.get('booked_by', '')
+                remark = request_data.get('remark', '')
                 closure = request_data.get('closure', '')
-                
-                # Update booking with booked_by if provided (for Completed status)
-                if booked_by and status == 'Completed':
-                    deleted_booking['display_name'] = booked_by
                 
                 # Log booking activity to CSV
                 if deleted_booking:
-                    log_booking_activity(deleted_booking, status, closure)
+                    log_booking_activity(deleted_booking, status, closure, remark)
                 
                 # Broadcast booking deletion to all connected clients
                 socketio.emit('booking_deleted', {

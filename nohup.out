@@ -1,0 +1,1060 @@
+Server initialized for threading.
+emitting event "time_update" to all [/]
+Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+🧹 Running housekeeping on startup...
+✅ Housekeeping: No old bookings to remove (all bookings are from today or future)
+✅ Started time broadcast timer (every 5 seconds)
+🚀 Starting TechCafe Booking - New Version (Updated: 2025-10-27)
+📍 Running on: http://0.0.0.0:80
+🎨 Background: Red gradient (#dc2626 to #b91c1c)
+🔌 WebSocket support enabled
+Broadcasted time update: 00:35:53
+ * Serving Flask app 'main'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:80
+ * Running on http://192.168.1.57:80
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+Server initialized for threading.
+emitting event "time_update" to all [/]
+Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+ * Debugger is active!
+ * Debugger PIN: 869-564-147
+aCqgEWyVfa7LOxj3AAAA: Sending packet OPEN data {'sid': 'aCqgEWyVfa7LOxj3AAAA', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+aCqgEWyVfa7LOxj3AAAA: Received request to upgrade to websocket
+aCqgEWyVfa7LOxj3AAAA: Upgrade to websocket successful
+aCqgEWyVfa7LOxj3AAAA: Received packet MESSAGE data 0
+QyCsFRBjDYs23TRAAAAB is entering room booking_room [/]
+emitting event "connected" to QyCsFRBjDYs23TRAAAAB [/]
+aCqgEWyVfa7LOxj3AAAA: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+aCqgEWyVfa7LOxj3AAAA: Sending packet MESSAGE data 0{"sid":"QyCsFRBjDYs23TRAAAAB"}
+aCqgEWyVfa7LOxj3AAAA: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from QyCsFRBjDYs23TRAAAAB [/]
+QyCsFRBjDYs23TRAAAAB is entering room booking_room [/]
+emitting event "joined_booking_room" to QyCsFRBjDYs23TRAAAAB [/]
+aCqgEWyVfa7LOxj3AAAA: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+aCqgEWyVfa7LOxj3AAAA: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":35,"seconds":58,"total_minutes":35,"iso_string":"2025-11-18T00:35:58.824660","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+aCqgEWyVfa7LOxj3AAAA: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":3,"total_minutes":36,"iso_string":"2025-11-18T00:36:03.829684","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+aCqgEWyVfa7LOxj3AAAA: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":8,"total_minutes":36,"iso_string":"2025-11-18T00:36:08.834737","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:36:12] "GET / HTTP/1.1" 200 -
+QyCsFRBjDYs23TRAAAAB is leaving room booking_room [/]
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+cmHQHsN_ICaLSyz9AAAC: Sending packet OPEN data {'sid': 'cmHQHsN_ICaLSyz9AAAC', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+cmHQHsN_ICaLSyz9AAAC: Received request to upgrade to websocket
+cmHQHsN_ICaLSyz9AAAC: Upgrade to websocket successful
+cmHQHsN_ICaLSyz9AAAC: Received packet MESSAGE data 0
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+6_ujqUl7eDHb9bgnAAAD is entering room booking_room [/]
+emitting event "connected" to 6_ujqUl7eDHb9bgnAAAD [/]
+cmHQHsN_ICaLSyz9AAAC: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+cmHQHsN_ICaLSyz9AAAC: Sending packet MESSAGE data 0{"sid":"6_ujqUl7eDHb9bgnAAAD"}
+127.0.0.1 - - [18/Nov/2025 00:36:12] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "GET /api/current_time HTTP/1.1" 200 -
+cmHQHsN_ICaLSyz9AAAC: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from 6_ujqUl7eDHb9bgnAAAD [/]
+127.0.0.1 - - [18/Nov/2025 00:36:12] "GET /api/current_time HTTP/1.1" 200 -
+6_ujqUl7eDHb9bgnAAAD is entering room booking_room [/]
+emitting event "joined_booking_room" to 6_ujqUl7eDHb9bgnAAAD [/]
+cmHQHsN_ICaLSyz9AAAC: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+127.0.0.1 - - [18/Nov/2025 00:36:12] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:12] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+cmHQHsN_ICaLSyz9AAAC: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":13,"total_minutes":36,"iso_string":"2025-11-18T00:36:13.837096","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+cmHQHsN_ICaLSyz9AAAC: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":18,"total_minutes":36,"iso_string":"2025-11-18T00:36:18.840344","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:36:21] "GET / HTTP/1.1" 200 -
+6_ujqUl7eDHb9bgnAAAD is leaving room booking_room [/]
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+nz0h1VzZXWNxTYTeAAAE: Sending packet OPEN data {'sid': 'nz0h1VzZXWNxTYTeAAAE', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+nz0h1VzZXWNxTYTeAAAE: Received request to upgrade to websocket
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "GET /api/bookings HTTP/1.1" 200 -
+nz0h1VzZXWNxTYTeAAAE: Upgrade to websocket successful
+nz0h1VzZXWNxTYTeAAAE: Received packet MESSAGE data 0
+qrT3k5UgmddL3Mg7AAAF is entering room booking_room [/]
+emitting event "connected" to qrT3k5UgmddL3Mg7AAAF [/]
+nz0h1VzZXWNxTYTeAAAE: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+nz0h1VzZXWNxTYTeAAAE: Sending packet MESSAGE data 0{"sid":"qrT3k5UgmddL3Mg7AAAF"}
+127.0.0.1 - - [18/Nov/2025 00:36:21] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:21] "GET /api/current_time HTTP/1.1" 200 -
+nz0h1VzZXWNxTYTeAAAE: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from qrT3k5UgmddL3Mg7AAAF [/]
+qrT3k5UgmddL3Mg7AAAF is entering room booking_room [/]
+emitting event "joined_booking_room" to qrT3k5UgmddL3Mg7AAAF [/]
+nz0h1VzZXWNxTYTeAAAE: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+nz0h1VzZXWNxTYTeAAAE: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":23,"total_minutes":36,"iso_string":"2025-11-18T00:36:23.842758","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+nz0h1VzZXWNxTYTeAAAE: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":28,"total_minutes":36,"iso_string":"2025-11-18T00:36:28.846234","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:36:32] "GET / HTTP/1.1" 200 -
+qrT3k5UgmddL3Mg7AAAF is leaving room booking_room [/]
+127.0.0.1 - - [18/Nov/2025 00:36:32] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+127.0.0.1 - - [18/Nov/2025 00:36:32] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:32] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:32] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:32] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:32] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+s2ZTYigAOCp4CynTAAAG: Sending packet OPEN data {'sid': 's2ZTYigAOCp4CynTAAAG', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+s2ZTYigAOCp4CynTAAAG: Received request to upgrade to websocket
+s2ZTYigAOCp4CynTAAAG: Upgrade to websocket successful
+127.0.0.1 - - [18/Nov/2025 00:36:32] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+s2ZTYigAOCp4CynTAAAG: Received packet MESSAGE data 0
+MyXCnEfOmpyrS6k0AAAH is entering room booking_room [/]
+emitting event "connected" to MyXCnEfOmpyrS6k0AAAH [/]
+s2ZTYigAOCp4CynTAAAG: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+s2ZTYigAOCp4CynTAAAG: Sending packet MESSAGE data 0{"sid":"MyXCnEfOmpyrS6k0AAAH"}
+127.0.0.1 - - [18/Nov/2025 00:36:33] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+s2ZTYigAOCp4CynTAAAG: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from MyXCnEfOmpyrS6k0AAAH [/]
+127.0.0.1 - - [18/Nov/2025 00:36:33] "GET /api/bookings HTTP/1.1" 200 -
+MyXCnEfOmpyrS6k0AAAH is entering room booking_room [/]
+emitting event "joined_booking_room" to MyXCnEfOmpyrS6k0AAAH [/]
+s2ZTYigAOCp4CynTAAAG: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+127.0.0.1 - - [18/Nov/2025 00:36:33] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:33] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:33] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:33] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:33] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+s2ZTYigAOCp4CynTAAAG: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":33,"total_minutes":36,"iso_string":"2025-11-18T00:36:33.847341","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:36:34] "GET / HTTP/1.1" 200 -
+MyXCnEfOmpyrS6k0AAAH is leaving room booking_room [/]
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+irz8r2ru7nOPVhMRAAAI: Sending packet OPEN data {'sid': 'irz8r2ru7nOPVhMRAAAI', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+irz8r2ru7nOPVhMRAAAI: Received request to upgrade to websocket
+irz8r2ru7nOPVhMRAAAI: Upgrade to websocket successful
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+irz8r2ru7nOPVhMRAAAI: Received packet MESSAGE data 0
+Jwtf0M_mG-RJwRb5AAAJ is entering room booking_room [/]
+emitting event "connected" to Jwtf0M_mG-RJwRb5AAAJ [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 0{"sid":"Jwtf0M_mG-RJwRb5AAAJ"}
+127.0.0.1 - - [18/Nov/2025 00:36:34] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:34] "GET /api/current_time HTTP/1.1" 200 -
+irz8r2ru7nOPVhMRAAAI: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from Jwtf0M_mG-RJwRb5AAAJ [/]
+Jwtf0M_mG-RJwRb5AAAJ is entering room booking_room [/]
+emitting event "joined_booking_room" to Jwtf0M_mG-RJwRb5AAAJ [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+127.0.0.1 - - [18/Nov/2025 00:36:35] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:35] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:37] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:37] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:37] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+127.0.0.1 - - [18/Nov/2025 00:36:38] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:38] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:38] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:38] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:38] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:36:38] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":38,"total_minutes":36,"iso_string":"2025-11-18T00:36:38.853514","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":43,"total_minutes":36,"iso_string":"2025-11-18T00:36:43.859029","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":48,"total_minutes":36,"iso_string":"2025-11-18T00:36:48.863880","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":53,"total_minutes":36,"iso_string":"2025-11-18T00:36:53.869875","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":36,"seconds":58,"total_minutes":36,"iso_string":"2025-11-18T00:36:58.875651","date_string":"2025-11-18"}]
+irz8r2ru7nOPVhMRAAAI: Sending packet PING data None
+irz8r2ru7nOPVhMRAAAI: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":3,"total_minutes":37,"iso_string":"2025-11-18T00:37:03.879760","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":8,"total_minutes":37,"iso_string":"2025-11-18T00:37:08.882500","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":13,"total_minutes":37,"iso_string":"2025-11-18T00:37:13.888165","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":18,"total_minutes":37,"iso_string":"2025-11-18T00:37:18.893182","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":23,"total_minutes":37,"iso_string":"2025-11-18T00:37:23.898682","date_string":"2025-11-18"}]
+irz8r2ru7nOPVhMRAAAI: Sending packet PING data None
+irz8r2ru7nOPVhMRAAAI: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":28,"total_minutes":37,"iso_string":"2025-11-18T00:37:28.901442","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":33,"total_minutes":37,"iso_string":"2025-11-18T00:37:33.905955","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":38,"total_minutes":37,"iso_string":"2025-11-18T00:37:38.907106","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":43,"total_minutes":37,"iso_string":"2025-11-18T00:37:43.913113","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":48,"total_minutes":37,"iso_string":"2025-11-18T00:37:48.917136","date_string":"2025-11-18"}]
+irz8r2ru7nOPVhMRAAAI: Sending packet PING data None
+irz8r2ru7nOPVhMRAAAI: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":53,"total_minutes":37,"iso_string":"2025-11-18T00:37:53.922648","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":37,"seconds":58,"total_minutes":37,"iso_string":"2025-11-18T00:37:58.927933","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":3,"total_minutes":38,"iso_string":"2025-11-18T00:38:03.929277","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+irz8r2ru7nOPVhMRAAAI: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":8,"total_minutes":38,"iso_string":"2025-11-18T00:38:08.932176","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:38:09] "GET / HTTP/1.1" 200 -
+Jwtf0M_mG-RJwRb5AAAJ is leaving room booking_room [/]
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+lDCTH0V-8mMz4SEkAAAK: Sending packet OPEN data {'sid': 'lDCTH0V-8mMz4SEkAAAK', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+lDCTH0V-8mMz4SEkAAAK: Received request to upgrade to websocket
+lDCTH0V-8mMz4SEkAAAK: Upgrade to websocket successful
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+lDCTH0V-8mMz4SEkAAAK: Received packet MESSAGE data 0
+tvFyZOTQr6J6gxWRAAAL is entering room booking_room [/]
+emitting event "connected" to tvFyZOTQr6J6gxWRAAAL [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 0{"sid":"tvFyZOTQr6J6gxWRAAAL"}
+127.0.0.1 - - [18/Nov/2025 00:38:09] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:38:09] "GET /api/bookings HTTP/1.1" 200 -
+lDCTH0V-8mMz4SEkAAAK: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from tvFyZOTQr6J6gxWRAAAL [/]
+tvFyZOTQr6J6gxWRAAAL is entering room booking_room [/]
+emitting event "joined_booking_room" to tvFyZOTQr6J6gxWRAAAL [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+127.0.0.1 - - [18/Nov/2025 00:38:09] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":13,"total_minutes":38,"iso_string":"2025-11-18T00:38:13.934046","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":18,"total_minutes":38,"iso_string":"2025-11-18T00:38:18.939645","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+192.168.1.201 - - [18/Nov/2025 00:38:23] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:23] "GET /api/bookings HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:23] "GET /api/current_time HTTP/1.1" 200 -
+uWGDXEKgw5Fu3ZzcAAAM: Sending packet OPEN data {'sid': 'uWGDXEKgw5Fu3ZzcAAAM', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+uWGDXEKgw5Fu3ZzcAAAM: Received request to upgrade to websocket
+uWGDXEKgw5Fu3ZzcAAAM: Upgrade to websocket successful
+uWGDXEKgw5Fu3ZzcAAAM: Received packet MESSAGE data 0
+BSt7BZ-TejzPlgTyAAAN is entering room booking_room [/]
+emitting event "connected" to BSt7BZ-TejzPlgTyAAAN [/]
+uWGDXEKgw5Fu3ZzcAAAM: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+uWGDXEKgw5Fu3ZzcAAAM: Sending packet MESSAGE data 0{"sid":"BSt7BZ-TejzPlgTyAAAN"}
+uWGDXEKgw5Fu3ZzcAAAM: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from BSt7BZ-TejzPlgTyAAAN [/]
+BSt7BZ-TejzPlgTyAAAN is entering room booking_room [/]
+emitting event "joined_booking_room" to BSt7BZ-TejzPlgTyAAAN [/]
+uWGDXEKgw5Fu3ZzcAAAM: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":23,"total_minutes":38,"iso_string":"2025-11-18T00:38:23.941668","date_string":"2025-11-18"}]
+uWGDXEKgw5Fu3ZzcAAAM: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":23,"total_minutes":38,"iso_string":"2025-11-18T00:38:23.941668","date_string":"2025-11-18"}]
+192.168.1.201 - - [18/Nov/2025 00:38:24] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:24] "GET /api/bookings HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:24] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:26] "GET / HTTP/1.1" 200 -
+BSt7BZ-TejzPlgTyAAAN is leaving room booking_room [/]
+192.168.1.201 - - [18/Nov/2025 00:38:26] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+192.168.1.201 - - [18/Nov/2025 00:38:26] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:38:26] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:38:26] "GET /static/js/main.js HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:26] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:38:26] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:38:26] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+poQCMp4cOkAWFIcJAAAO: Sending packet OPEN data {'sid': 'poQCMp4cOkAWFIcJAAAO', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+poQCMp4cOkAWFIcJAAAO: Received request to upgrade to websocket
+poQCMp4cOkAWFIcJAAAO: Upgrade to websocket successful
+poQCMp4cOkAWFIcJAAAO: Received packet MESSAGE data 0
+1hN_EtqEpTxxOM3rAAAP is entering room booking_room [/]
+emitting event "connected" to 1hN_EtqEpTxxOM3rAAAP [/]
+poQCMp4cOkAWFIcJAAAO: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+192.168.1.201 - - [18/Nov/2025 00:38:26] "GET /api/bookings HTTP/1.1" 200 -
+poQCMp4cOkAWFIcJAAAO: Sending packet MESSAGE data 0{"sid":"1hN_EtqEpTxxOM3rAAAP"}
+192.168.1.201 - - [18/Nov/2025 00:38:26] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+poQCMp4cOkAWFIcJAAAO: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from 1hN_EtqEpTxxOM3rAAAP [/]
+1hN_EtqEpTxxOM3rAAAP is entering room booking_room [/]
+emitting event "joined_booking_room" to 1hN_EtqEpTxxOM3rAAAP [/]
+poQCMp4cOkAWFIcJAAAO: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+192.168.1.201 - - [18/Nov/2025 00:38:26] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:27] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:27] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":28,"total_minutes":38,"iso_string":"2025-11-18T00:38:28.948539","date_string":"2025-11-18"}]
+poQCMp4cOkAWFIcJAAAO: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":28,"total_minutes":38,"iso_string":"2025-11-18T00:38:28.948539","date_string":"2025-11-18"}]
+emitting event "booking_created" to booking_room [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"U95","display_name":"","slot_date":"2025-11-18","slot_time":"09:30","created_at":"2025-11-18 00:38:31","device_id":"device_1761070659985_w4lct3ll3_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:30"}]
+poQCMp4cOkAWFIcJAAAO: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"U95","display_name":"","slot_date":"2025-11-18","slot_time":"09:30","created_at":"2025-11-18 00:38:31","device_id":"device_1761070659985_w4lct3ll3_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:30"}]
+192.168.1.201 - - [18/Nov/2025 00:38:31] "POST /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:38:31] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:38:31] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":33,"total_minutes":38,"iso_string":"2025-11-18T00:38:33.955236","date_string":"2025-11-18"}]
+poQCMp4cOkAWFIcJAAAO: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":33,"total_minutes":38,"iso_string":"2025-11-18T00:38:33.955236","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+1hN_EtqEpTxxOM3rAAAP is leaving room booking_room [/]
+192.168.1.201 - - [18/Nov/2025 00:38:35] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":38,"total_minutes":38,"iso_string":"2025-11-18T00:38:38.961384","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":43,"total_minutes":38,"iso_string":"2025-11-18T00:38:43.966669","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":48,"total_minutes":38,"iso_string":"2025-11-18T00:38:48.971730","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":53,"total_minutes":38,"iso_string":"2025-11-18T00:38:53.973652","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:38:56] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:38:57] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":38,"seconds":58,"total_minutes":38,"iso_string":"2025-11-18T00:38:58.976216","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+127.0.0.1 - - [18/Nov/2025 00:38:59] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:38:59] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:38:59] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:38:59] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:39:00] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:39:01] "GET /api/support-categories HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":3,"total_minutes":39,"iso_string":"2025-11-18T00:39:03.978428","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "booking_deleted" to booking_room [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["booking_deleted",{"booking_id":"U95"}]
+127.0.0.1 - - [18/Nov/2025 00:39:08] "DELETE /api/bookings/U95 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:39:08] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:39:08] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:39:08] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:39:08] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":8,"total_minutes":39,"iso_string":"2025-11-18T00:39:08.983665","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":13,"total_minutes":39,"iso_string":"2025-11-18T00:39:13.985393","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":18,"total_minutes":39,"iso_string":"2025-11-18T00:39:18.987898","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":23,"total_minutes":39,"iso_string":"2025-11-18T00:39:23.989770","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":28,"total_minutes":39,"iso_string":"2025-11-18T00:39:28.995114","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":34,"total_minutes":39,"iso_string":"2025-11-18T00:39:34.000881","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":39,"total_minutes":39,"iso_string":"2025-11-18T00:39:39.001884","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":44,"total_minutes":39,"iso_string":"2025-11-18T00:39:44.007416","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":49,"total_minutes":39,"iso_string":"2025-11-18T00:39:49.013169","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":54,"total_minutes":39,"iso_string":"2025-11-18T00:39:54.018716","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":39,"seconds":59,"total_minutes":39,"iso_string":"2025-11-18T00:39:59.020752","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":4,"total_minutes":40,"iso_string":"2025-11-18T00:40:04.022214","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":9,"total_minutes":40,"iso_string":"2025-11-18T00:40:09.026464","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":14,"total_minutes":40,"iso_string":"2025-11-18T00:40:14.029309","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":19,"total_minutes":40,"iso_string":"2025-11-18T00:40:19.034673","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet OPEN data {'sid': '-r6yPHW5dJAtSXMVAAAQ', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+-r6yPHW5dJAtSXMVAAAQ: Received request to upgrade to websocket
+-r6yPHW5dJAtSXMVAAAQ: Upgrade to websocket successful
+-r6yPHW5dJAtSXMVAAAQ: Received packet MESSAGE data 0
+tlHZnz5KUDF17cjdAAAR is entering room booking_room [/]
+emitting event "connected" to tlHZnz5KUDF17cjdAAAR [/]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 0{"sid":"tlHZnz5KUDF17cjdAAAR"}
+-r6yPHW5dJAtSXMVAAAQ: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from tlHZnz5KUDF17cjdAAAR [/]
+tlHZnz5KUDF17cjdAAAR is entering room booking_room [/]
+emitting event "joined_booking_room" to tlHZnz5KUDF17cjdAAAR [/]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+emitting event "time_update" to all [/]
+192.168.1.201 - - [18/Nov/2025 00:40:23] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":24,"total_minutes":40,"iso_string":"2025-11-18T00:40:24.040401","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":24,"total_minutes":40,"iso_string":"2025-11-18T00:40:24.040401","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":29,"total_minutes":40,"iso_string":"2025-11-18T00:40:29.044429","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":29,"total_minutes":40,"iso_string":"2025-11-18T00:40:29.044429","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":34,"total_minutes":40,"iso_string":"2025-11-18T00:40:34.045305","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":34,"total_minutes":40,"iso_string":"2025-11-18T00:40:34.045305","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":39,"total_minutes":40,"iso_string":"2025-11-18T00:40:39.047348","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":39,"total_minutes":40,"iso_string":"2025-11-18T00:40:39.047348","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":44,"total_minutes":40,"iso_string":"2025-11-18T00:40:44.050669","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":44,"total_minutes":40,"iso_string":"2025-11-18T00:40:44.050669","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet PING data None
+-r6yPHW5dJAtSXMVAAAQ: Received packet PONG data 
+192.168.1.201 - - [18/Nov/2025 00:40:46] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:40:46] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "booking_created" to booking_room [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"Q74","display_name":"","slot_date":"2025-11-18","slot_time":"09:45","created_at":"2025-11-18 00:40:48","device_id":"device_1761070659985_w4lct3ll3_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:45"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"Q74","display_name":"","slot_date":"2025-11-18","slot_time":"09:45","created_at":"2025-11-18 00:40:48","device_id":"device_1761070659985_w4lct3ll3_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:45"}]
+192.168.1.201 - - [18/Nov/2025 00:40:48] "POST /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:40:48] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:40:48] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":49,"total_minutes":40,"iso_string":"2025-11-18T00:40:49.052757","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":49,"total_minutes":40,"iso_string":"2025-11-18T00:40:49.052757","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:40:52] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+127.0.0.1 - - [18/Nov/2025 00:40:53] "GET /api/support-categories HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":54,"total_minutes":40,"iso_string":"2025-11-18T00:40:54.054199","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":54,"total_minutes":40,"iso_string":"2025-11-18T00:40:54.054199","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":59,"total_minutes":40,"iso_string":"2025-11-18T00:40:59.060200","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":40,"seconds":59,"total_minutes":40,"iso_string":"2025-11-18T00:40:59.060200","date_string":"2025-11-18"}]
+emitting event "booking_deleted" to booking_room [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["booking_deleted",{"booking_id":"Q74"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["booking_deleted",{"booking_id":"Q74"}]
+127.0.0.1 - - [18/Nov/2025 00:41:00] "DELETE /api/bookings/Q74 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:00] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:00] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:00] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:00] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:01] "GET /api/bookings HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:01] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":4,"total_minutes":41,"iso_string":"2025-11-18T00:41:04.062371","date_string":"2025-11-18"}]
+-r6yPHW5dJAtSXMVAAAQ: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":4,"total_minutes":41,"iso_string":"2025-11-18T00:41:04.062371","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+192.168.1.201 - - [18/Nov/2025 00:41:08] "GET / HTTP/1.1" 200 -
+tlHZnz5KUDF17cjdAAAR is leaving room booking_room [/]
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+FSGRqvbdKljK7KgMAAAS: Sending packet OPEN data {'sid': 'FSGRqvbdKljK7KgMAAAS', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+FSGRqvbdKljK7KgMAAAS: Received request to upgrade to websocket
+FSGRqvbdKljK7KgMAAAS: Upgrade to websocket successful
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+FSGRqvbdKljK7KgMAAAS: Received packet MESSAGE data 0
+IdHU_2YmRh7MXFHCAAAT is entering room booking_room [/]
+emitting event "connected" to IdHU_2YmRh7MXFHCAAAT [/]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 0{"sid":"IdHU_2YmRh7MXFHCAAAT"}
+FSGRqvbdKljK7KgMAAAS: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from IdHU_2YmRh7MXFHCAAAT [/]
+IdHU_2YmRh7MXFHCAAAT is entering room booking_room [/]
+emitting event "joined_booking_room" to IdHU_2YmRh7MXFHCAAAT [/]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+192.168.1.201 - - [18/Nov/2025 00:41:08] "GET /api/bookings HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:08] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+192.168.1.201 - - [18/Nov/2025 00:41:08] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":9,"total_minutes":41,"iso_string":"2025-11-18T00:41:09.066530","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":9,"total_minutes":41,"iso_string":"2025-11-18T00:41:09.066530","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":14,"total_minutes":41,"iso_string":"2025-11-18T00:41:14.070706","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":14,"total_minutes":41,"iso_string":"2025-11-18T00:41:14.070706","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":19,"total_minutes":41,"iso_string":"2025-11-18T00:41:19.076501","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":19,"total_minutes":41,"iso_string":"2025-11-18T00:41:19.076501","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":24,"total_minutes":41,"iso_string":"2025-11-18T00:41:24.080361","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":24,"total_minutes":41,"iso_string":"2025-11-18T00:41:24.080361","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:41:25] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:27] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:27] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":29,"total_minutes":41,"iso_string":"2025-11-18T00:41:29.083559","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":29,"total_minutes":41,"iso_string":"2025-11-18T00:41:29.083559","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "booking_created" to booking_room [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"L65","display_name":"","slot_date":"2025-11-18","slot_time":"09:30","created_at":"2025-11-18 00:41:30","device_id":"device_1763395312546_ksbf2rup5_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:30"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"L65","display_name":"","slot_date":"2025-11-18","slot_time":"09:30","created_at":"2025-11-18 00:41:30","device_id":"device_1763395312546_ksbf2rup5_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:30"}]
+127.0.0.1 - - [18/Nov/2025 00:41:30] "POST /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:30] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:30] "GET /api/current_time HTTP/1.1" 200 -
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":34,"total_minutes":41,"iso_string":"2025-11-18T00:41:34.084313","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":34,"total_minutes":41,"iso_string":"2025-11-18T00:41:34.084313","date_string":"2025-11-18"}]
+192.168.1.201 - - [18/Nov/2025 00:41:36] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":39,"total_minutes":41,"iso_string":"2025-11-18T00:41:39.090086","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":39,"total_minutes":41,"iso_string":"2025-11-18T00:41:39.090086","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:41:41] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:41] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:41] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:41] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:42] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":44,"total_minutes":41,"iso_string":"2025-11-18T00:41:44.095394","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":44,"total_minutes":41,"iso_string":"2025-11-18T00:41:44.095394","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:41:44] "GET /api/support-categories HTTP/1.1" 200 -
+emitting event "booking_deleted" to booking_room [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["booking_deleted",{"booking_id":"L65"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["booking_deleted",{"booking_id":"L65"}]
+127.0.0.1 - - [18/Nov/2025 00:41:47] "DELETE /api/bookings/L65 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:47] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:47] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:47] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:47] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:47] "GET /api/bookings HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:47] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":49,"total_minutes":41,"iso_string":"2025-11-18T00:41:49.098750","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":49,"total_minutes":41,"iso_string":"2025-11-18T00:41:49.098750","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+192.168.1.201 - - [18/Nov/2025 00:41:53] "GET /api/current_time HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:53] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":54,"total_minutes":41,"iso_string":"2025-11-18T00:41:54.104602","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":54,"total_minutes":41,"iso_string":"2025-11-18T00:41:54.104602","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "booking_created" to booking_room [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"U46","display_name":"","slot_date":"2025-11-18","slot_time":"09:30","created_at":"2025-11-18 00:41:55","device_id":"device_1761070659985_w4lct3ll3_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:30"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["booking_created",{"booking":{"booking_id":"U46","display_name":"","slot_date":"2025-11-18","slot_time":"09:30","created_at":"2025-11-18 00:41:55","device_id":"device_1761070659985_w4lct3ll3_TW96aWxsYS","kiosk_book":"False"},"slot_date":"2025-11-18","slot_time":"09:30"}]
+192.168.1.201 - - [18/Nov/2025 00:41:55] "POST /api/bookings HTTP/1.1" 200 -
+192.168.1.201 - - [18/Nov/2025 00:41:55] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:55] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:41:57] "GET /api/current_time HTTP/1.1" 200 -
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":59,"total_minutes":41,"iso_string":"2025-11-18T00:41:59.110958","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":41,"seconds":59,"total_minutes":41,"iso_string":"2025-11-18T00:41:59.110958","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":4,"total_minutes":42,"iso_string":"2025-11-18T00:42:04.113266","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":4,"total_minutes":42,"iso_string":"2025-11-18T00:42:04.113266","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":9,"total_minutes":42,"iso_string":"2025-11-18T00:42:09.115540","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":9,"total_minutes":42,"iso_string":"2025-11-18T00:42:09.115540","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":14,"total_minutes":42,"iso_string":"2025-11-18T00:42:14.120452","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":14,"total_minutes":42,"iso_string":"2025-11-18T00:42:14.120452","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":19,"total_minutes":42,"iso_string":"2025-11-18T00:42:19.127251","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":19,"total_minutes":42,"iso_string":"2025-11-18T00:42:19.127251","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":24,"total_minutes":42,"iso_string":"2025-11-18T00:42:24.132885","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":24,"total_minutes":42,"iso_string":"2025-11-18T00:42:24.132885","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":29,"total_minutes":42,"iso_string":"2025-11-18T00:42:29.138657","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":29,"total_minutes":42,"iso_string":"2025-11-18T00:42:29.138657","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":34,"total_minutes":42,"iso_string":"2025-11-18T00:42:34.142266","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":34,"total_minutes":42,"iso_string":"2025-11-18T00:42:34.142266","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":39,"total_minutes":42,"iso_string":"2025-11-18T00:42:39.147665","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":39,"total_minutes":42,"iso_string":"2025-11-18T00:42:39.147665","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":44,"total_minutes":42,"iso_string":"2025-11-18T00:42:44.153377","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":44,"total_minutes":42,"iso_string":"2025-11-18T00:42:44.153377","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":49,"total_minutes":42,"iso_string":"2025-11-18T00:42:49.157656","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":49,"total_minutes":42,"iso_string":"2025-11-18T00:42:49.157656","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":54,"total_minutes":42,"iso_string":"2025-11-18T00:42:54.163453","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":54,"total_minutes":42,"iso_string":"2025-11-18T00:42:54.163453","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":59,"total_minutes":42,"iso_string":"2025-11-18T00:42:59.169561","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":42,"seconds":59,"total_minutes":42,"iso_string":"2025-11-18T00:42:59.169561","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":4,"total_minutes":43,"iso_string":"2025-11-18T00:43:04.172860","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":4,"total_minutes":43,"iso_string":"2025-11-18T00:43:04.172860","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":9,"total_minutes":43,"iso_string":"2025-11-18T00:43:09.176226","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":9,"total_minutes":43,"iso_string":"2025-11-18T00:43:09.176226","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":14,"total_minutes":43,"iso_string":"2025-11-18T00:43:14.176799","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":14,"total_minutes":43,"iso_string":"2025-11-18T00:43:14.176799","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":19,"total_minutes":43,"iso_string":"2025-11-18T00:43:19.178431","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":19,"total_minutes":43,"iso_string":"2025-11-18T00:43:19.178431","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":24,"total_minutes":43,"iso_string":"2025-11-18T00:43:24.184202","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":24,"total_minutes":43,"iso_string":"2025-11-18T00:43:24.184202","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":29,"total_minutes":43,"iso_string":"2025-11-18T00:43:29.186677","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":29,"total_minutes":43,"iso_string":"2025-11-18T00:43:29.186677","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":34,"total_minutes":43,"iso_string":"2025-11-18T00:43:34.192532","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":34,"total_minutes":43,"iso_string":"2025-11-18T00:43:34.192532","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+emitting event "time_update" to all [/]
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":39,"total_minutes":43,"iso_string":"2025-11-18T00:43:39.198062","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":39,"total_minutes":43,"iso_string":"2025-11-18T00:43:39.198062","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":44,"total_minutes":43,"iso_string":"2025-11-18T00:43:44.204215","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":44,"total_minutes":43,"iso_string":"2025-11-18T00:43:44.204215","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":49,"total_minutes":43,"iso_string":"2025-11-18T00:43:49.210440","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":49,"total_minutes":43,"iso_string":"2025-11-18T00:43:49.210440","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":54,"total_minutes":43,"iso_string":"2025-11-18T00:43:54.215646","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":54,"total_minutes":43,"iso_string":"2025-11-18T00:43:54.215646","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":59,"total_minutes":43,"iso_string":"2025-11-18T00:43:59.220711","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":43,"seconds":59,"total_minutes":43,"iso_string":"2025-11-18T00:43:59.220711","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":4,"total_minutes":44,"iso_string":"2025-11-18T00:44:04.222744","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":4,"total_minutes":44,"iso_string":"2025-11-18T00:44:04.222744","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":9,"total_minutes":44,"iso_string":"2025-11-18T00:44:09.227278","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":9,"total_minutes":44,"iso_string":"2025-11-18T00:44:09.227278","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":14,"total_minutes":44,"iso_string":"2025-11-18T00:44:14.228528","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":14,"total_minutes":44,"iso_string":"2025-11-18T00:44:14.228528","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":19,"total_minutes":44,"iso_string":"2025-11-18T00:44:19.234526","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":19,"total_minutes":44,"iso_string":"2025-11-18T00:44:19.234526","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":24,"total_minutes":44,"iso_string":"2025-11-18T00:44:24.235894","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":24,"total_minutes":44,"iso_string":"2025-11-18T00:44:24.235894","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":29,"total_minutes":44,"iso_string":"2025-11-18T00:44:29.241472","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":29,"total_minutes":44,"iso_string":"2025-11-18T00:44:29.241472","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":34,"total_minutes":44,"iso_string":"2025-11-18T00:44:34.245793","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":34,"total_minutes":44,"iso_string":"2025-11-18T00:44:34.245793","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":39,"total_minutes":44,"iso_string":"2025-11-18T00:44:39.250798","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":39,"total_minutes":44,"iso_string":"2025-11-18T00:44:39.250798","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":44,"total_minutes":44,"iso_string":"2025-11-18T00:44:44.254799","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":44,"total_minutes":44,"iso_string":"2025-11-18T00:44:44.254799","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":49,"total_minutes":44,"iso_string":"2025-11-18T00:44:49.260349","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":49,"total_minutes":44,"iso_string":"2025-11-18T00:44:49.260349","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+FSGRqvbdKljK7KgMAAAS: Sending packet PING data None
+FSGRqvbdKljK7KgMAAAS: Received packet PONG data 
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":54,"total_minutes":44,"iso_string":"2025-11-18T00:44:54.266805","date_string":"2025-11-18"}]
+FSGRqvbdKljK7KgMAAAS: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":54,"total_minutes":44,"iso_string":"2025-11-18T00:44:54.266805","date_string":"2025-11-18"}]
+IdHU_2YmRh7MXFHCAAAT is leaving room booking_room [/]
+192.168.1.201 - - [18/Nov/2025 00:44:56] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":44,"seconds":59,"total_minutes":44,"iso_string":"2025-11-18T00:44:59.272895","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":4,"total_minutes":45,"iso_string":"2025-11-18T00:45:04.278454","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":9,"total_minutes":45,"iso_string":"2025-11-18T00:45:09.283663","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":14,"total_minutes":45,"iso_string":"2025-11-18T00:45:14.289365","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":19,"total_minutes":45,"iso_string":"2025-11-18T00:45:19.294964","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":24,"total_minutes":45,"iso_string":"2025-11-18T00:45:24.298424","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":29,"total_minutes":45,"iso_string":"2025-11-18T00:45:29.303674","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":34,"total_minutes":45,"iso_string":"2025-11-18T00:45:34.309295","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":39,"total_minutes":45,"iso_string":"2025-11-18T00:45:39.315181","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":44,"total_minutes":45,"iso_string":"2025-11-18T00:45:44.321091","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":49,"total_minutes":45,"iso_string":"2025-11-18T00:45:49.326560","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":54,"total_minutes":45,"iso_string":"2025-11-18T00:45:54.331822","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":45,"seconds":59,"total_minutes":45,"iso_string":"2025-11-18T00:45:59.337527","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":4,"total_minutes":46,"iso_string":"2025-11-18T00:46:04.338787","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":9,"total_minutes":46,"iso_string":"2025-11-18T00:46:09.340090","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":14,"total_minutes":46,"iso_string":"2025-11-18T00:46:14.346388","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":19,"total_minutes":46,"iso_string":"2025-11-18T00:46:19.348049","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":24,"total_minutes":46,"iso_string":"2025-11-18T00:46:24.353738","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":29,"total_minutes":46,"iso_string":"2025-11-18T00:46:29.359448","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":34,"total_minutes":46,"iso_string":"2025-11-18T00:46:34.361085","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":39,"total_minutes":46,"iso_string":"2025-11-18T00:46:39.366448","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":44,"total_minutes":46,"iso_string":"2025-11-18T00:46:44.372228","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":49,"total_minutes":46,"iso_string":"2025-11-18T00:46:49.373557","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+lDCTH0V-8mMz4SEkAAAK: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":54,"total_minutes":46,"iso_string":"2025-11-18T00:46:54.378670","date_string":"2025-11-18"}]
+lDCTH0V-8mMz4SEkAAAK: Sending packet PING data None
+lDCTH0V-8mMz4SEkAAAK: Received packet PONG data 
+127.0.0.1 - - [18/Nov/2025 00:46:57] "GET / HTTP/1.1" 200 -
+tvFyZOTQr6J6gxWRAAAL is leaving room booking_room [/]
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[35m[1mGET /socket.io/?EIO=4&transport=websocket HTTP/1.1[0m" 500 -
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 364, in run_wsgi
+    execute(self.server.app)
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 330, in execute
+    write(b"")
+  File "/usr/local/lib/python3.9/site-packages/werkzeug/serving.py", line 255, in write
+    assert status_set is not None, "write() before start_response"
+AssertionError: write() before start_response
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[36mGET /static/css/modals.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[36mGET /static/vendor/font-awesome.min.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[36mGET /static/vendor/socket.io.min.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+sMkDmk9g_TNrSp6DAAAU: Sending packet OPEN data {'sid': 'sMkDmk9g_TNrSp6DAAAU', 'upgrades': [], 'pingTimeout': 60000, 'pingInterval': 25000, 'maxPayload': 1000000}
+sMkDmk9g_TNrSp6DAAAU: Received request to upgrade to websocket
+sMkDmk9g_TNrSp6DAAAU: Upgrade to websocket successful
+sMkDmk9g_TNrSp6DAAAU: Received packet MESSAGE data 0
+6ZO_f-vfdqQr4rkxAAAV is entering room booking_room [/]
+emitting event "connected" to 6ZO_f-vfdqQr4rkxAAAV [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["connected",{"message":"Connected to booking room"}]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 0{"sid":"6ZO_f-vfdqQr4rkxAAAV"}
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[36mGET /static/fonts/fa-solid-900.woff2 HTTP/1.1[0m" 304 -
+127.0.0.1 - - [18/Nov/2025 00:46:57] "[36mGET /static/fonts/fa-regular-400.woff2 HTTP/1.1[0m" 304 -
+sMkDmk9g_TNrSp6DAAAU: Received packet MESSAGE data 2["join_booking_room"]
+received event "join_booking_room" from 6ZO_f-vfdqQr4rkxAAAV [/]
+6ZO_f-vfdqQr4rkxAAAV is entering room booking_room [/]
+emitting event "joined_booking_room" to 6ZO_f-vfdqQr4rkxAAAV [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["joined_booking_room",{"message":"Joined booking room"}]
+127.0.0.1 - - [18/Nov/2025 00:46:57] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:46:57] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:46:57] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":46,"seconds":59,"total_minutes":46,"iso_string":"2025-11-18T00:46:59.381700","date_string":"2025-11-18"}]
+127.0.0.1 - - [18/Nov/2025 00:47:00] "GET /api/bookings HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:47:00] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:47:00] "GET /api/current_time HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:47:00] "GET /api/completed-slots?date=2025-11-18 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Nov/2025 00:47:01] "GET /api/current_time HTTP/1.1" 200 -
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":4,"total_minutes":47,"iso_string":"2025-11-18T00:47:04.387485","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":9,"total_minutes":47,"iso_string":"2025-11-18T00:47:09.392648","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":14,"total_minutes":47,"iso_string":"2025-11-18T00:47:14.397599","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":19,"total_minutes":47,"iso_string":"2025-11-18T00:47:19.402667","date_string":"2025-11-18"}]
+sMkDmk9g_TNrSp6DAAAU: Sending packet PING data None
+sMkDmk9g_TNrSp6DAAAU: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":24,"total_minutes":47,"iso_string":"2025-11-18T00:47:24.407434","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":29,"total_minutes":47,"iso_string":"2025-11-18T00:47:29.411919","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":34,"total_minutes":47,"iso_string":"2025-11-18T00:47:34.415232","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":39,"total_minutes":47,"iso_string":"2025-11-18T00:47:39.421339","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":44,"total_minutes":47,"iso_string":"2025-11-18T00:47:44.427097","date_string":"2025-11-18"}]
+sMkDmk9g_TNrSp6DAAAU: Sending packet PING data None
+sMkDmk9g_TNrSp6DAAAU: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":49,"total_minutes":47,"iso_string":"2025-11-18T00:47:49.432813","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":54,"total_minutes":47,"iso_string":"2025-11-18T00:47:54.438640","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":47,"seconds":59,"total_minutes":47,"iso_string":"2025-11-18T00:47:59.444132","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":48,"seconds":4,"total_minutes":48,"iso_string":"2025-11-18T00:48:04.450116","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":48,"seconds":9,"total_minutes":48,"iso_string":"2025-11-18T00:48:09.453675","date_string":"2025-11-18"}]
+sMkDmk9g_TNrSp6DAAAU: Sending packet PING data None
+sMkDmk9g_TNrSp6DAAAU: Received packet PONG data 
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":48,"seconds":14,"total_minutes":48,"iso_string":"2025-11-18T00:48:14.455901","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":48,"seconds":19,"total_minutes":48,"iso_string":"2025-11-18T00:48:19.461438","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":48,"seconds":24,"total_minutes":48,"iso_string":"2025-11-18T00:48:24.465366","date_string":"2025-11-18"}]
+emitting event "time_update" to all [/]
+emitting event "time_update" to all [/]
+sMkDmk9g_TNrSp6DAAAU: Sending packet MESSAGE data 2["time_update",{"hours":0,"minutes":48,"seconds":29,"total_minutes":48,"iso_string":"2025-11-18T00:48:29.471307","date_string":"2025-11-18"}]
