@@ -1,0 +1,2 @@
+1) Need to housekeep the bookings.json (Done)
+2) 7a40841 is the last backup before changing to use anonymous booking

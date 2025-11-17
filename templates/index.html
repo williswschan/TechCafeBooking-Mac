@@ -218,6 +218,28 @@
         </div>
     </div>
 
+    <!-- Completion Details Modal -->
+    <div id="completionDetailsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3><i class="fas fa-check-circle"></i> Complete Booking</h3>
+            <p class="completion-message">Please provide completion details:</p>
+            <div class="input-container">
+                <label for="completionBookedBy" style="display: block; text-align: left; margin-bottom: 5px; font-weight: 500; color: #1f2937;">Booked By (optional):</label>
+                <input type="text" id="completionBookedBy" placeholder="Enter name (optional)" maxlength="50" autocomplete="off" onkeypress="handleCompletionKeypress(event)">
+            </div>
+            <div class="input-container">
+                <label for="completionClosure" style="display: block; text-align: left; margin-bottom: 5px; font-weight: 500; color: #1f2937;">Closure Category:</label>
+                <select id="completionClosure" style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 6px; font-size: 1rem; box-sizing: border-box; cursor: pointer;" onkeypress="handleCompletionKeypress(event)">
+                    <option value="">Select a category...</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-primary" onclick="submitCompletion(event)">Confirm Completion</button>
+                <button type="button" class="btn btn-secondary" onclick="closeCompletionDetailsModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Admin Password Modal -->
     <div id="adminPasswordModal" class="modal" style="display: none;">
         <div class="modal-content admin-password-modal">

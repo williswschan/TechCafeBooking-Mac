@@ -264,14 +264,14 @@ async function loadCompletedSlotsIndicators() {
         const selectedDate = getSelectedDate();
         const selectedDateISO = convertDateToISOFormat(selectedDate);
         
-        // Fetch completed slots for this date
+        // Fetch slots that need completion (have booking, no Completed record, time passed)
         const response = await fetch(`/api/completed-slots?date=${selectedDateISO}`);
         const data = await response.json();
         
         if (data.success && data.completed_slots) {
-            console.log(`✅ Loaded ${data.completed_slots.length} completed slots for ${selectedDateISO}`);
+            console.log(`✅ Loaded ${data.completed_slots.length} slots needing completion for ${selectedDateISO}`);
             
-            // Add indicators to slots with completed records (only in admin mode)
+            // Add indicators to slots that need completion
             data.completed_slots.forEach(slotTime => {
                 const slotElement = document.querySelector(`[data-time="${slotTime}"]`);
                 if (slotElement) {
@@ -319,7 +319,7 @@ function toggleAdminMode() {
     // Reload bookings to update slot display (show/hide names)
     loadExistingBookings();
     
-    // Update completed slots indicators (show/hide dots based on admin mode)
+    // Update completed slots indicators (red dots for bookings without Completed record and time passed)
     loadCompletedSlotsIndicators();
 }
 
@@ -1541,43 +1541,169 @@ async function confirmCancellation() {
 }
 
 // Confirm completed - same as cancellation but different intent
+// Show completion details modal
 async function confirmCompleted() {
+    // Save booking ID before closing modal (which clears it)
+    const bookingId = window.currentCancelBookingId;
+    const bookingDate = window.currentCancelBookingDate;
+    const bookingTime = window.currentCancelBookingTime;
+    
+    if (!bookingId) {
+        console.error('❌ No booking ID to complete');
+        alert('Error: No booking ID found. Please try again.');
+        return;
+    }
+    
+    // Close cancellation modal first (this will clear the booking ID)
+    closeCancellationModal();
+    
+    // Restore booking ID for the completion modal
+    window.currentCancelBookingId = bookingId;
+    window.currentCancelBookingDate = bookingDate;
+    window.currentCancelBookingTime = bookingTime;
+    
+    // Load support categories
+    await loadSupportCategories();
+    
+    // Show completion details modal
+    const modal = document.getElementById('completionDetailsModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        
+        // Clear previous inputs
+        document.getElementById('completionBookedBy').value = '';
+        document.getElementById('completionClosure').value = '';
+        
+        // Focus on the name input
+        setTimeout(() => {
+            document.getElementById('completionBookedBy').focus();
+        }, 100);
+    }
+}
+
+// Load support categories
+async function loadSupportCategories() {
+    try {
+        const response = await fetch('/api/support-categories');
+        const data = await response.json();
+        
+        if (data.success && data.categories) {
+            const select = document.getElementById('completionClosure');
+            if (select) {
+                // Clear existing options except the first one
+                select.innerHTML = '<option value="">Select a category...</option>';
+                
+                // Add categories
+                data.categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    select.appendChild(option);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('❌ Error loading support categories:', error);
+    }
+}
+
+// Submit completion with details
+async function submitCompletion(event) {
+    // Prevent any default form submission
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    
     const bookingId = window.currentCancelBookingId;
     
     if (!bookingId) {
         console.error('❌ No booking ID to complete');
+        alert('Error: No booking ID found. Please try again.');
+        return;
+    }
+    
+    const bookedByInput = document.getElementById('completionBookedBy');
+    const closureSelect = document.getElementById('completionClosure');
+    
+    if (!bookedByInput || !closureSelect) {
+        console.error('❌ Completion form elements not found');
+        alert('Error: Form elements not found. Please refresh the page.');
+        return;
+    }
+    
+    const bookedBy = bookedByInput.value.trim();
+    const closure = closureSelect.value;
+    
+    // Closure is required
+    if (!closure) {
+        alert('Please select a closure category');
+        closureSelect.focus();
         return;
     }
     
     try {
-        // Call backend API to delete booking with "Completed" status
+        console.log('🔄 Submitting completion for booking:', bookingId, 'with closure:', closure);
+        
+        // Call backend API to delete booking with "Completed" status and details
         const response = await fetch(`/api/bookings/${bookingId}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ status: 'Completed' })
+            body: JSON.stringify({ 
+                status: 'Completed',
+                booked_by: bookedBy,
+                closure: closure
+            })
         });
         
+        console.log('📡 Response status:', response.status, response.statusText);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('❌ HTTP error:', response.status, errorText);
+            alert(`Error: Server returned ${response.status}. Please try again.`);
+            return;
+        }
+        
         const result = await response.json();
+        console.log('📦 Response data:', result);
         
         if (result.success) {
             console.log('✅ Booking completed successfully:', bookingId);
             
-            // Close cancellation modal
-            closeCancellationModal();
+            // Close completion details modal
+            closeCompletionDetailsModal();
             
-            // Reload completed slots indicators to show the new completed record
+            // Reload completed slots indicators (red dot should disappear once Completed record is created)
             await loadCompletedSlotsIndicators();
             
             // The WebSocket will update the UI automatically
         } else {
             console.error('❌ Completion failed:', result.message);
-            alert('Completion failed: ' + result.message);
+            alert('Completion failed: ' + (result.message || 'Unknown error'));
         }
     } catch (error) {
         console.error('❌ Error completing booking:', error);
-        alert('Error completing booking. Please try again.');
+        alert('Error completing booking: ' + error.message);
+    }
+}
+
+// Close completion details modal
+function closeCompletionDetailsModal() {
+    const modal = document.getElementById('completionDetailsModal');
+    if (modal) {
+        modal.style.display = 'none';
+        console.log('📋 Completion details modal closed');
+    }
+}
+
+// Handle Enter key press in completion modal
+function handleCompletionKeypress(event) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        submitCompletion();
     }
 }
 

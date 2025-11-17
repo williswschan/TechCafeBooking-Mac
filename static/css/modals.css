@@ -39,6 +39,22 @@
     color: #dc2626;
 }
 
+.completion-message {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 20px;
+    font-size: 1rem;
+}
+
+#completionClosure {
+    cursor: pointer;
+}
+
+#completionClosure:focus {
+    outline: none;
+    border-color: #dc2626;
+}
+
 /* Swipe Verification Styles */
 .swipe-verification-container {
     margin: 25px 0;
@@ -70,10 +86,10 @@
     position: absolute;
     left: 4px;
     top: 4px;
-    width: 42px;
+    width: calc(33.33% - 8px);
     height: 42px;
     background: #dc2626;
-    border-radius: 50%;
+    border-radius: 21px;
     display: flex;
     align-items: center;
     justify-content: center;

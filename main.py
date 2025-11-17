@@ -91,22 +91,58 @@ def housekeep_bookings():
     except Exception as e:
         print(f"❌ Error during housekeeping: {e}")
 
-def log_booking_activity(booking, status):
-    """Log booking activity to CSV file based on booking date"""
+def log_booking_activity(booking, status, closure=''):
+    """Log booking activity to CSV file based on booking date.
+    If status is 'Completed' and closure is provided, check for existing Completed record
+    without closure and update it instead of creating a new row.
+    """
     try:
         # Extract date from booking
         slot_date = booking.get('slot_date', '')
+        booking_id = booking.get('booking_id', 'N/A')
         
         # Create CSV filename based on date
         csv_filename = f"bookings_{slot_date}.csv"
         csv_filepath = os.path.join('data', csv_filename)
         
-        # CSV headers with new event datetime column
-        headers = ['Event Timestamp', 'Date', 'Time', 'Booked By', 'Booking ID', 'Device ID', 'Booked At', 'Status']
+        # CSV headers with new event datetime column and closure
+        headers = ['Event Timestamp', 'Date', 'Time', 'Booked By', 'Booking ID', 'Device ID', 'Booked At', 'Status', 'Closure']
         
         # Check if file exists
         file_exists = os.path.exists(csv_filepath)
         
+        # If status is Completed and closure is provided, check for existing record to update
+        if status == 'Completed' and closure:
+            if file_exists:
+                # Read all rows
+                rows = []
+                found_existing = False
+                
+                with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
+                    reader = csv.DictReader(csvfile)
+                    for row in reader:
+                        # Check if this row matches: same Booking ID, Status is Completed, Closure is empty
+                        if (row.get('Booking ID', '').strip() == booking_id and 
+                            row.get('Status', '').strip().lower() == 'completed' and 
+                            not row.get('Closure', '').strip()):
+                            # Update this row with the closure value
+                            row['Closure'] = closure
+                            # Update Booked By if provided
+                            if booking.get('display_name'):
+                                row['Booked By'] = booking.get('display_name', '')
+                            found_existing = True
+                        rows.append(row)
+                
+                # If we found an existing record, rewrite the file with updated row
+                if found_existing:
+                    with open(csv_filepath, 'w', newline='', encoding='utf-8') as csvfile:
+                        writer = csv.DictWriter(csvfile, fieldnames=headers)
+                        writer.writeheader()
+                        writer.writerows(rows)
+                    print(f"✅ Updated existing Completed record with closure for booking {booking_id} in {csv_filepath}")
+                    return
+        
+        # If no existing record to update, create a new row as usual
         # Get current server timestamp for event
         event_timestamp = get_server_timestamp()
         
@@ -119,7 +155,6 @@ def log_booking_activity(booking, status):
                 writer.writerow(headers)
             
             # Write booking record
-            booking_id = booking.get('booking_id', 'N/A')
             display_name = booking.get('display_name', '')
             device_id = booking.get('device_id', '')
             slot_time = booking.get('slot_time', '')
@@ -133,7 +168,8 @@ def log_booking_activity(booking, status):
                 booking_id,
                 device_id,
                 created_at,
-                status
+                status,
+                closure  # Closure category
             ])
         
         print(f"✅ Logged {status} activity to {csv_filepath}")
@@ -143,6 +179,20 @@ def log_booking_activity(booking, status):
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/api/support-categories')
+def get_support_categories():
+    """API endpoint to get list of support categories"""
+    try:
+        categories_file = os.path.join('data', 'support_categories.txt')
+        if os.path.exists(categories_file):
+            with open(categories_file, 'r', encoding='utf-8') as f:
+                categories = [line.strip() for line in f if line.strip()]
+            return jsonify({'success': True, 'categories': categories})
+        else:
+            return jsonify({'success': False, 'message': 'Support categories file not found'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
 
 @app.route('/api/current_time')
 def get_current_time():
@@ -175,33 +225,80 @@ def get_bookings():
 
 @app.route('/api/completed-slots', methods=['GET'])
 def get_completed_slots():
-    """API endpoint to get list of timeslots with completed records for a given date"""
+    """API endpoint to get list of timeslots that:
+    1. Have a booking (exist in bookings.json)
+    2. Have NO "Completed" status record in CSV
+    3. The slot time has passed (current time >= slot time + 15 minutes)
+    """
     try:
         date = request.args.get('date')
         if not date:
             return jsonify({'success': False, 'message': 'Date parameter is required'})
         
+        # Get current server time
+        now = datetime.now()
+        current_date = now.strftime('%Y-%m-%d')
+        current_time_minutes = now.hour * 60 + now.minute
+        
+        # Only check for today's date
+        if date != current_date:
+            return jsonify({
+                'success': True,
+                'completed_slots': []
+            })
+        
+        # Load all bookings for this date
+        bookings_data = load_bookings()
+        bookings_for_date = [
+            b for b in bookings_data.get('bookings', [])
+            if b.get('slot_date') == date
+        ]
+        
         # Create CSV filename based on date
         csv_filename = f"bookings_{date}.csv"
         csv_filepath = os.path.join('data', csv_filename)
         
-        completed_slots = set()
-        
-        # Check if CSV file exists
+        # Get set of booking IDs that have "Completed" status in CSV
+        completed_booking_ids = set()
         if os.path.exists(csv_filepath):
             with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
                 reader = csv.DictReader(csvfile)
                 for row in reader:
-                    # Check if status is "Completed" (case-insensitive)
                     status = row.get('Status', '').strip()
-                    if status.lower() == 'completed':
-                        slot_time = row.get('Time', '').strip()
-                        if slot_time:
-                            completed_slots.add(slot_time)
+                    booking_id = row.get('Booking ID', '').strip()
+                    if status.lower() == 'completed' and booking_id:
+                        completed_booking_ids.add(booking_id)
+        
+        # Find slots that:
+        # 1. Have a booking
+        # 2. Booking ID is NOT in completed_booking_ids
+        # 3. Slot time has passed (current time >= slot time + 15 minutes)
+        slots_needing_completion = set()
+        
+        for booking in bookings_for_date:
+            booking_id = booking.get('booking_id', '')
+            slot_time_str = booking.get('slot_time', '')
+            
+            # Skip if booking ID is already completed
+            if booking_id in completed_booking_ids:
+                continue
+            
+            # Parse slot time
+            if slot_time_str:
+                try:
+                    hours, minutes = map(int, slot_time_str.split(':'))
+                    slot_time_minutes = hours * 60 + minutes
+                    slot_end_time = slot_time_minutes + 15  # 15-minute slots
+                    
+                    # Check if slot time has passed
+                    if current_time_minutes >= slot_end_time:
+                        slots_needing_completion.add(slot_time_str)
+                except ValueError:
+                    continue
         
         return jsonify({
             'success': True,
-            'completed_slots': list(completed_slots)
+            'completed_slots': list(slots_needing_completion)
         })
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
@@ -289,11 +386,18 @@ def delete_booking(booking_id):
                 # Determine status based on cancellation or completion
                 # We'll need to pass this info from the frontend
                 # For now, defaulting to 'Cancelled' - will be updated based on button clicked
-                status = request.get_json().get('status', 'Cancelled') if request.is_json else 'Cancelled'
+                request_data = request.get_json() if request.is_json else {}
+                status = request_data.get('status', 'Cancelled')
+                booked_by = request_data.get('booked_by', '')
+                closure = request_data.get('closure', '')
+                
+                # Update booking with booked_by if provided (for Completed status)
+                if booked_by and status == 'Completed':
+                    deleted_booking['display_name'] = booked_by
                 
                 # Log booking activity to CSV
                 if deleted_booking:
-                    log_booking_activity(deleted_booking, status)
+                    log_booking_activity(deleted_booking, status, closure)
                 
                 # Broadcast booking deletion to all connected clients
                 socketio.emit('booking_deleted', {
