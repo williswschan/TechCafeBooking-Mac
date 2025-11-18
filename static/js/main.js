@@ -2049,15 +2049,31 @@ function handleTimeUpdate(data) {
         
         // Only change background color, NOT innerHTML or any other properties
         if (currentServerTime >= slotEndTime) {
+            // Past slot - add time-past class for CSS styling
+            slot.classList.add('time-past');
             // Past slot - lighter medium version of original color based on booking status
             if (isBooked) {
                 // Past booked slot: medium red (darker than original but lighter)
                 slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
+                // Update "Booked" text color to grey for past booked slots
+                const bookedText = slot.querySelector('div:last-child');
+                if (bookedText) {
+                    bookedText.style.color = '#4b5563'; // Dark grey
+                }
             } else {
                 // Past free slot: medium blue (darker than original but lighter)
                 slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
             }
         } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
+            // Current slot - remove time-past class if present
+            slot.classList.remove('time-past');
+            // Restore "Booked" text color to red for current/future booked slots
+            if (isBooked) {
+                const bookedText = slot.querySelector('div:last-child');
+                if (bookedText) {
+                    bookedText.style.color = '#dc2626'; // Red
+                }
+            }
             // Current slot - gradient based on progress (medium color to original color)
             const progress = (currentServerTime - slotTime) / 15;
             
@@ -2073,9 +2089,18 @@ function handleTimeUpdate(data) {
                     #bae6fd ${progress * 100}%)`;
             }
         } else {
+            // Future slot - remove time-past class if present
+            slot.classList.remove('time-past');
             // Future slot - normal background
-            // Don't override for booked slots (keep their red gradient)
-            if (!isBooked) {
+            if (isBooked) {
+                // Future booked slots: explicitly set red gradient to override any previous styles
+                slot.style.background = 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)';
+                // Ensure "Booked" text color is red for future booked slots
+                const bookedText = slot.querySelector('div:last-child');
+                if (bookedText) {
+                    bookedText.style.color = '#dc2626'; // Red
+                }
+            } else {
                 // Future free slots should have normal light blue background
                 // Explicitly set the blue gradient to ensure it shows correctly
                 slot.style.background = 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
@@ -2118,15 +2143,31 @@ async function updateTimeVisualization() {
                 
                 // Only change background color, NOT innerHTML or any other properties
                 if (currentServerTime >= slotEndTime) {
+                    // Past slot - add time-past class for CSS styling
+                    slot.classList.add('time-past');
                     // Past slot - lighter medium version of original color based on booking status
                     if (isBooked) {
                         // Past booked slot: medium red (darker than original but lighter)
                         slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
+                        // Update "Booked" text color to grey for past booked slots
+                        const bookedText = slot.querySelector('div:last-child');
+                        if (bookedText) {
+                            bookedText.style.color = '#4b5563'; // Dark grey
+                        }
                     } else {
                         // Past free slot: medium blue (darker than original but lighter)
                         slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
                     }
                 } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
+                    // Current slot - remove time-past class if present
+                    slot.classList.remove('time-past');
+                    // Restore "Booked" text color to red for current/future booked slots
+                    if (isBooked) {
+                        const bookedText = slot.querySelector('div:last-child');
+                        if (bookedText) {
+                            bookedText.style.color = '#dc2626'; // Red
+                        }
+                    }
                     // Current slot - gradient based on progress (medium color to original color)
                     const progress = (currentServerTime - slotTime) / 15;
                     
@@ -2142,9 +2183,18 @@ async function updateTimeVisualization() {
                             #bae6fd ${progress * 100}%)`;
                     }
                 } else {
+                    // Future slot - remove time-past class if present
+                    slot.classList.remove('time-past');
                     // Future slot - normal background
-                    // Don't override for booked slots (keep their red gradient)
-                    if (!isBooked) {
+                    if (isBooked) {
+                        // Future booked slots: explicitly set red gradient to override any previous styles
+                        slot.style.background = 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)';
+                        // Ensure "Booked" text color is red for future booked slots
+                        const bookedText = slot.querySelector('div:last-child');
+                        if (bookedText) {
+                            bookedText.style.color = '#dc2626'; // Red
+                        }
+                    } else {
                         // Future free slots should have normal light blue background
                         // Explicitly set the blue gradient to ensure it shows correctly
                         slot.style.background = 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';

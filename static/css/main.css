@@ -684,6 +684,31 @@ body {
     opacity: 1;
 }
 
+.legend-box.my-booking {
+    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    border: 3px solid #00ff00;
+    box-shadow: 0 0 8px rgba(0, 255, 0, 0.6);
+    position: relative;
+}
+
+.legend-box.my-booking::before {
+    content: '★';
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #00ff00;
+    color: black;
+    border-radius: 50%;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    z-index: 1;
+}
+
 /* Date Selector Styles - Fixed position */
 
 .date-tabs {
