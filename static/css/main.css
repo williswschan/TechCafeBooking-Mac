@@ -615,8 +615,12 @@ body {
 }
 
 /* Booked slots - status/name (last div, but not only child) */
+/* Ensure identical font size for "Booked" text in Desktop mode for both admin and non-admin */
+/* Target all possible combinations to ensure consistency */
+.device-desktop .time-slot.booked > div:last-child,
+.device-desktop .time-slot.booked > div:nth-child(2),
 .device-desktop .time-slot > div:last-child:not(:only-child) {
-    font-size: 1.1rem !important; /* Slot status (e.g., "Booked") or display name */
+    font-size: 1.1rem !important; /* Slot status (e.g., "Booked") or display name - Desktop only */
 }
 
 /* Slot Legend Styles - Fixed position */
@@ -930,18 +934,18 @@ body {
 }
 
 .time-slot.time-past {
-    background: #d1d5db !important;
-    border-color: #e5e7eb !important;
-    color: #6b7280 !important;
+    /* Background color is set by JavaScript (lighter medium version of original colors) */
+    border-color: #94a3b8 !important; /* Medium border for past slots */
+    color: #1f2937 !important; /* Dark text for contrast on lighter medium background */
     cursor: not-allowed !important;
-    opacity: 0.6 !important;
+    opacity: 1 !important; /* Full opacity to show colors clearly */
 }
 
 .time-slot.time-past.booked {
-    background: #d1d5db !important;
-    border-color: #e5e7eb !important;
-    color: #374151 !important; /* Override the gray text color */
-    opacity: 1 !important; /* Override the reduced opacity */
+    /* Background color is set by JavaScript (medium red) */
+    border-color: #ef4444 !important; /* Medium red border */
+    color: #1f2937 !important; /* Dark text for readability on medium red */
+    opacity: 1 !important; /* Full opacity */
     cursor: pointer !important; /* Allow clicking on booked past slots */
 }
 

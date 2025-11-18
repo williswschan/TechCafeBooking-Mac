@@ -471,7 +471,7 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
                 <div style="font-size: 0.85rem; font-weight: bold; color: #1f2937;">
                     ${slotTime}
                 </div>
-                <div style="font-size: 0.8rem; color: #dc2626; margin-top: 2px; font-weight: bold;">
+                <div style="color: #dc2626; margin-top: 2px; font-weight: bold;">
                     ${displayName}
                 </div>
             `;
@@ -481,7 +481,7 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
                 <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
                     ${slotTime}
                 </div>
-                <div style="font-size: 0.7rem; color: #dc2626; margin-top: 2px; font-weight: bold;">
+                <div style="color: #dc2626; margin-top: 2px; font-weight: bold;">
                     Booked
                 </div>
             `;
@@ -1925,23 +1925,28 @@ function handleTimeUpdate(data) {
         
         // Only change background color, NOT innerHTML or any other properties
         if (currentServerTime >= slotEndTime) {
-            // Past slot - gray background
-            slot.style.background = '#d1d5db';
+            // Past slot - lighter medium version of original color based on booking status
+            if (isBooked) {
+                // Past booked slot: medium red (darker than original but lighter)
+                slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
+            } else {
+                // Past free slot: medium blue (darker than original but lighter)
+                slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
+            }
         } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
-            // Current slot - gradient based on progress
+            // Current slot - gradient based on progress (medium color to original color)
             const progress = (currentServerTime - slotTime) / 15;
-            const grayColor = '#d1d5db';
             
             if (isBooked) {
-                // Booked slot: gray to red gradient (medium light red for better contrast)
+                // Booked slot: medium red (past portion) to light red (future portion)
                 slot.style.background = `linear-gradient(to right, 
-                    ${grayColor} ${progress * 100}%, 
-                    #fecaca ${progress * 100}%)`;
+                    #f87171 ${progress * 100}%, 
+                    #fca5a5 ${progress * 100}%)`;
             } else {
-                // Available slot: gray to blue gradient (matching normal available slot)
+                // Available slot: medium blue (past portion) to light blue (future portion)
                 slot.style.background = `linear-gradient(to right, 
-                    ${grayColor} ${progress * 100}%, 
-                    #e0f7ff ${progress * 100}%)`;
+                    #38bdf8 ${progress * 100}%, 
+                    #bae6fd ${progress * 100}%)`;
             }
         } else {
             // Future slot - normal background
@@ -1989,23 +1994,28 @@ async function updateTimeVisualization() {
                 
                 // Only change background color, NOT innerHTML or any other properties
                 if (currentServerTime >= slotEndTime) {
-                    // Past slot - gray background
-                    slot.style.background = '#d1d5db';
+                    // Past slot - lighter medium version of original color based on booking status
+                    if (isBooked) {
+                        // Past booked slot: medium red (darker than original but lighter)
+                        slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
+                    } else {
+                        // Past free slot: medium blue (darker than original but lighter)
+                        slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
+                    }
                 } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
-                    // Current slot - gradient based on progress
+                    // Current slot - gradient based on progress (medium color to original color)
                     const progress = (currentServerTime - slotTime) / 15;
-                    const grayColor = '#d1d5db';
                     
                     if (isBooked) {
-                        // Booked slot: gray to red gradient (medium light red for better contrast)
+                        // Booked slot: medium red (past portion) to light red (future portion)
                         slot.style.background = `linear-gradient(to right, 
-                            ${grayColor} ${progress * 100}%, 
-                            #fecaca ${progress * 100}%)`;
+                            #f87171 ${progress * 100}%, 
+                            #fca5a5 ${progress * 100}%)`;
                     } else {
-                        // Available slot: gray to blue gradient (matching normal available slot)
+                        // Available slot: medium blue (past portion) to light blue (future portion)
                         slot.style.background = `linear-gradient(to right, 
-                            ${grayColor} ${progress * 100}%, 
-                            #e0f7ff ${progress * 100}%)`;
+                            #38bdf8 ${progress * 100}%, 
+                            #bae6fd ${progress * 100}%)`;
                     }
                 } else {
                     // Future slot - normal background
