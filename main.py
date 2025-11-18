@@ -222,6 +222,23 @@ def get_bookings():
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
 
+@app.route('/api/verify-admin-password', methods=['POST'])
+def verify_admin_password():
+    """API endpoint to verify admin password"""
+    try:
+        data = request.get_json()
+        entered_password = data.get('password', '')
+        
+        # Get admin password from environment variable, default to empty string if not set
+        admin_password = os.environ.get('ADMIN_PASSWORD', '')
+        
+        if entered_password == admin_password:
+            return jsonify({'success': True, 'message': 'Password correct'})
+        else:
+            return jsonify({'success': False, 'message': 'Incorrect password'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
+
 @app.route('/api/completed-slots', methods=['GET'])
 def get_completed_slots():
     """API endpoint to get list of timeslots that:

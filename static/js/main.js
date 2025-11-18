@@ -355,7 +355,7 @@ function showAdminModal() {
 }
 
 // Confirm admin password
-function confirmAdminPassword() {
+async function confirmAdminPassword() {
     const passwordInput = document.getElementById('adminPasswordInput');
     const errorDiv = document.getElementById('adminPasswordError');
     
@@ -365,20 +365,43 @@ function confirmAdminPassword() {
     }
     
     const enteredPassword = passwordInput.value;
-    const correctPassword = ''; // Blank password for now
     
-    if (enteredPassword === correctPassword) {
-        // Password is correct
-        console.log('✅ Admin password correct');
+    try {
+        // Verify password with backend
+        const response = await fetch('/api/verify-admin-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ password: enteredPassword })
+        });
         
-        // Close password modal
-        closeAdminPasswordModal();
+        const result = await response.json();
         
-        // Activate admin mode
-        toggleAdminMode();
-    } else {
-        // Password is incorrect
-        console.log('❌ Admin password incorrect');
+        if (result.success) {
+            // Password is correct
+            console.log('✅ Admin password correct');
+            
+            // Close password modal
+            closeAdminPasswordModal();
+            
+            // Activate admin mode
+            toggleAdminMode();
+        } else {
+            // Password is incorrect
+            console.log('❌ Admin password incorrect');
+            
+            // Show error message
+            if (errorDiv) {
+                errorDiv.style.display = 'flex';
+            }
+            
+            // Clear password input
+            passwordInput.value = '';
+            passwordInput.focus();
+        }
+    } catch (error) {
+        console.error('❌ Error verifying admin password:', error);
         
         // Show error message
         if (errorDiv) {
