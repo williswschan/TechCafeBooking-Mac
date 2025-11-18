@@ -2014,9 +2014,98 @@ let currentServerTime = null;
 let currentServerDate = null;
 
 // Start time visualization
+// Shared function to update a single slot's time-based visualization
+function updateSlotTimeVisualization(slot, currentServerTime) {
+    const timeStr = slot.dataset.time;
+    if (!timeStr) return;
+    
+    // Parse slot time
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    const slotTime = hours * 60 + minutes;
+    const slotEndTime = slotTime + 15; // 15-minute slots
+    
+    // Determine if slot is booked
+    const isBooked = slot.classList.contains('booked');
+    
+    // Only change background color, NOT innerHTML or any other properties
+    if (currentServerTime >= slotEndTime) {
+        // Past slot - add time-past class for CSS styling
+        slot.classList.add('time-past');
+        // Past slot - lighter medium version of original color based on booking status
+        if (isBooked) {
+            // Past booked slot: medium red (darker than original but lighter)
+            slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
+            // Update "Booked" text color to grey for past booked slots
+            const bookedText = slot.querySelector('div:last-child');
+            if (bookedText) {
+                bookedText.style.color = '#4b5563'; // Dark grey
+            }
+        } else {
+            // Past free slot: medium blue (darker than original but lighter)
+            slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
+        }
+    } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
+        // Current slot - remove time-past class if present
+        slot.classList.remove('time-past');
+        // Restore "Booked" text color to red for current/future booked slots
+        if (isBooked) {
+            const bookedText = slot.querySelector('div:last-child');
+            if (bookedText) {
+                bookedText.style.color = '#dc2626'; // Red
+            }
+        }
+        // Current slot - gradient based on progress (medium color to original color)
+        const progress = (currentServerTime - slotTime) / 15;
+        
+        if (isBooked) {
+            // Booked slot: medium red (past portion) to light red (future portion)
+            slot.style.background = `linear-gradient(to right, 
+                #f87171 ${progress * 100}%, 
+                #fca5a5 ${progress * 100}%)`;
+        } else {
+            // Available slot: medium blue (past portion) to light blue (future portion)
+            slot.style.background = `linear-gradient(to right, 
+                #38bdf8 ${progress * 100}%, 
+                #bae6fd ${progress * 100}%)`;
+        }
+    } else {
+        // Future slot - remove time-past class if present
+        slot.classList.remove('time-past');
+        // Future slot - normal background
+        if (isBooked) {
+            // Future booked slots: explicitly set red gradient to override any previous styles
+            slot.style.background = 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)';
+            // Ensure "Booked" text color is red for future booked slots
+            const bookedText = slot.querySelector('div:last-child');
+            if (bookedText) {
+                bookedText.style.color = '#dc2626'; // Red
+            }
+        } else {
+            // Future free slots should have normal light blue background
+            // Explicitly set the blue gradient to ensure it shows correctly
+            slot.style.background = 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
+        }
+    }
+}
+
 function startTimeVisualization() {
     // Update time visualization immediately
     updateTimeVisualization();
+}
+
+// Helper function to check if time visualization should be applied (only for today)
+function shouldApplyTimeVisualization(serverDate) {
+    const selectedDate = getSelectedDate();
+    const selectedDateISO = convertDateToISOFormat(selectedDate);
+    return selectedDateISO === serverDate;
+}
+
+// Helper function to update all slots' time visualization
+function updateAllSlotsTimeVisualization() {
+    const slots = document.querySelectorAll('.time-slot');
+    slots.forEach(slot => {
+        updateSlotTimeVisualization(slot, currentServerTime);
+    });
 }
 
 function handleTimeUpdate(data) {
@@ -2024,89 +2113,13 @@ function handleTimeUpdate(data) {
     currentServerTime = data.total_minutes;
     currentServerDate = data.date_string;
     
-    // Get current selected date
-    const selectedDate = getSelectedDate();
-    const selectedDateISO = convertDateToISOFormat(selectedDate);
-    
     // Only show time visualization for today (server date)
-    if (selectedDateISO !== currentServerDate) {
+    if (!shouldApplyTimeVisualization(currentServerDate)) {
         return; // Don't clear anything, just skip
     }
     
     // Update background colors for all slots
-    const slots = document.querySelectorAll('.time-slot');
-    slots.forEach(slot => {
-        const timeStr = slot.dataset.time;
-        if (!timeStr) return;
-        
-        // Parse slot time
-        const [hours, minutes] = timeStr.split(':').map(Number);
-        const slotTime = hours * 60 + minutes;
-        const slotEndTime = slotTime + 15; // 15-minute slots
-        
-        // Determine if slot is booked
-        const isBooked = slot.classList.contains('booked');
-        
-        // Only change background color, NOT innerHTML or any other properties
-        if (currentServerTime >= slotEndTime) {
-            // Past slot - add time-past class for CSS styling
-            slot.classList.add('time-past');
-            // Past slot - lighter medium version of original color based on booking status
-            if (isBooked) {
-                // Past booked slot: medium red (darker than original but lighter)
-                slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
-                // Update "Booked" text color to grey for past booked slots
-                const bookedText = slot.querySelector('div:last-child');
-                if (bookedText) {
-                    bookedText.style.color = '#4b5563'; // Dark grey
-                }
-            } else {
-                // Past free slot: medium blue (darker than original but lighter)
-                slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
-            }
-        } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
-            // Current slot - remove time-past class if present
-            slot.classList.remove('time-past');
-            // Restore "Booked" text color to red for current/future booked slots
-            if (isBooked) {
-                const bookedText = slot.querySelector('div:last-child');
-                if (bookedText) {
-                    bookedText.style.color = '#dc2626'; // Red
-                }
-            }
-            // Current slot - gradient based on progress (medium color to original color)
-            const progress = (currentServerTime - slotTime) / 15;
-            
-            if (isBooked) {
-                // Booked slot: medium red (past portion) to light red (future portion)
-                slot.style.background = `linear-gradient(to right, 
-                    #f87171 ${progress * 100}%, 
-                    #fca5a5 ${progress * 100}%)`;
-            } else {
-                // Available slot: medium blue (past portion) to light blue (future portion)
-                slot.style.background = `linear-gradient(to right, 
-                    #38bdf8 ${progress * 100}%, 
-                    #bae6fd ${progress * 100}%)`;
-            }
-        } else {
-            // Future slot - remove time-past class if present
-            slot.classList.remove('time-past');
-            // Future slot - normal background
-            if (isBooked) {
-                // Future booked slots: explicitly set red gradient to override any previous styles
-                slot.style.background = 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)';
-                // Ensure "Booked" text color is red for future booked slots
-                const bookedText = slot.querySelector('div:last-child');
-                if (bookedText) {
-                    bookedText.style.color = '#dc2626'; // Red
-                }
-            } else {
-                // Future free slots should have normal light blue background
-                // Explicitly set the blue gradient to ensure it shows correctly
-                slot.style.background = 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
-            }
-        }
-    });
+    updateAllSlotsTimeVisualization();
 }
 
 async function updateTimeVisualization() {
@@ -2118,89 +2131,13 @@ async function updateTimeVisualization() {
             currentServerTime = data.time.total_minutes;
             currentServerDate = data.time.date_string;
             
-            // Get current selected date
-            const selectedDate = getSelectedDate();
-            const selectedDateISO = convertDateToISOFormat(selectedDate);
-            
             // Only show time visualization for today (server date)
-            if (selectedDateISO !== currentServerDate) {
+            if (!shouldApplyTimeVisualization(currentServerDate)) {
                 return; // Don't clear anything, just skip
             }
             
             // Update background colors for all slots
-            const slots = document.querySelectorAll('.time-slot');
-            slots.forEach(slot => {
-                const timeStr = slot.dataset.time;
-                if (!timeStr) return;
-                
-                // Parse slot time
-                const [hours, minutes] = timeStr.split(':').map(Number);
-                const slotTime = hours * 60 + minutes;
-                const slotEndTime = slotTime + 15; // 15-minute slots
-                
-                // Determine if slot is booked
-                const isBooked = slot.classList.contains('booked');
-                
-                // Only change background color, NOT innerHTML or any other properties
-                if (currentServerTime >= slotEndTime) {
-                    // Past slot - add time-past class for CSS styling
-                    slot.classList.add('time-past');
-                    // Past slot - lighter medium version of original color based on booking status
-                    if (isBooked) {
-                        // Past booked slot: medium red (darker than original but lighter)
-                        slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
-                        // Update "Booked" text color to grey for past booked slots
-                        const bookedText = slot.querySelector('div:last-child');
-                        if (bookedText) {
-                            bookedText.style.color = '#4b5563'; // Dark grey
-                        }
-                    } else {
-                        // Past free slot: medium blue (darker than original but lighter)
-                        slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
-                    }
-                } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
-                    // Current slot - remove time-past class if present
-                    slot.classList.remove('time-past');
-                    // Restore "Booked" text color to red for current/future booked slots
-                    if (isBooked) {
-                        const bookedText = slot.querySelector('div:last-child');
-                        if (bookedText) {
-                            bookedText.style.color = '#dc2626'; // Red
-                        }
-                    }
-                    // Current slot - gradient based on progress (medium color to original color)
-                    const progress = (currentServerTime - slotTime) / 15;
-                    
-                    if (isBooked) {
-                        // Booked slot: medium red (past portion) to light red (future portion)
-                        slot.style.background = `linear-gradient(to right, 
-                            #f87171 ${progress * 100}%, 
-                            #fca5a5 ${progress * 100}%)`;
-                    } else {
-                        // Available slot: medium blue (past portion) to light blue (future portion)
-                        slot.style.background = `linear-gradient(to right, 
-                            #38bdf8 ${progress * 100}%, 
-                            #bae6fd ${progress * 100}%)`;
-                    }
-                } else {
-                    // Future slot - remove time-past class if present
-                    slot.classList.remove('time-past');
-                    // Future slot - normal background
-                    if (isBooked) {
-                        // Future booked slots: explicitly set red gradient to override any previous styles
-                        slot.style.background = 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)';
-                        // Ensure "Booked" text color is red for future booked slots
-                        const bookedText = slot.querySelector('div:last-child');
-                        if (bookedText) {
-                            bookedText.style.color = '#dc2626'; // Red
-                        }
-                    } else {
-                        // Future free slots should have normal light blue background
-                        // Explicitly set the blue gradient to ensure it shows correctly
-                        slot.style.background = 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
-                    }
-                }
-            });
+            updateAllSlotsTimeVisualization();
         }
     } catch (error) {
         console.error('❌ Error updating time visualization:', error);
