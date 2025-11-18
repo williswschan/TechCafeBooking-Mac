@@ -1230,7 +1230,8 @@ function generateAfternoonTimeSlots(rows, slotHeight, isPortrait) {
     const columns = isPortrait ? 3 : 5;
     const maxSlots = rows * columns;
     
-    for (let i = 0; i < Math.min(afternoonTimes.length, maxSlots); i++) {
+    // Show all 12 regular afternoon slots
+    for (let i = 0; i < afternoonTimes.length; i++) {
         const timeSlot = document.createElement('div');
         timeSlot.className = 'time-slot available';
         timeSlot.style.height = slotHeight + 'px';
@@ -1249,7 +1250,38 @@ function generateAfternoonTimeSlots(rows, slotHeight, isPortrait) {
         afternoonGrid.appendChild(timeSlot);
     }
     
-    console.log(`🌙 Generated ${Math.min(afternoonTimes.length, maxSlots)} afternoon slots (${rows} rows × ${columns} columns)`);
+    // Add "Next Day" slot after 16:45 (only on first two days, not third, and only in landscape mode)
+    const activeTab = document.querySelector('.date-tab.active');
+    const currentDateType = activeTab ? activeTab.dataset.date : null;
+    
+    // Only show "Next Day" slot on first two days (not on "next-next-working-day")
+    // Only show in landscape mode (not portrait)
+    // Check if we have space after showing all 12 regular slots
+    if (currentDateType !== 'next-next-working-day' && !isPortrait && afternoonTimes.length < maxSlots) {
+        const nextDaySlot = document.createElement('div');
+        nextDaySlot.className = 'time-slot available next-day-slot';
+        nextDaySlot.style.height = slotHeight + 'px';
+        nextDaySlot.dataset.time = 'next-day';
+        
+        // Always use future blue color (Option 5) - never affected by time visualization
+        nextDaySlot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
+        nextDaySlot.style.borderColor = '#0284c7';
+        
+        // Set slot content
+        nextDaySlot.innerHTML = `
+            <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
+                Next Day
+            </div>
+        `;
+        
+        // Add click handler to switch to next day
+        nextDaySlot.onclick = function() { handleNextDayClick(); };
+        
+        afternoonGrid.appendChild(nextDaySlot);
+        console.log(`🌙 Added "Next Day" slot after 16:45 (landscape mode only)`);
+    }
+    
+    console.log(`🌙 Generated ${afternoonTimes.length} afternoon slots (${rows} rows × ${columns} columns)`);
 }
 
 function calculateAvailableHeight() {
@@ -1357,6 +1389,23 @@ function addSlotClickHandlers() {
         });
     });
     console.log(`✅ Added click handlers to ${timeSlots.length} time slots`);
+}
+
+// Handle "Next Day" slot click
+function handleNextDayClick() {
+    const activeTab = document.querySelector('.date-tab.active');
+    if (!activeTab) return;
+    
+    const currentDateType = activeTab.dataset.date;
+    
+    // Switch to next day based on current day
+    if (currentDateType === 'current-working-day') {
+        selectDate('next-working-day');
+    } else if (currentDateType === 'next-working-day') {
+        selectDate('next-next-working-day');
+    }
+    
+    console.log(`📅 Switched to next day from ${currentDateType}`);
 }
 
 // Handle slot click
@@ -2117,6 +2166,10 @@ function shouldApplyTimeVisualization(serverDate) {
 function updateAllSlotsTimeVisualization() {
     const slots = document.querySelectorAll('.time-slot');
     slots.forEach(slot => {
+        // Skip "Next Day" slot - it should always use future blue color
+        if (slot.classList.contains('next-day-slot')) {
+            return;
+        }
         updateSlotTimeVisualization(slot, currentServerTime);
     });
 }
