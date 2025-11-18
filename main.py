@@ -30,6 +30,18 @@ socketio = SocketIO(
 # Booking data file path
 BOOKINGS_FILE = os.path.join('data', 'bookings.json')
 
+def get_access_token():
+    """Get access token from environment variable"""
+    return os.environ.get('ACCESS_TOKEN', '')
+
+def validate_access_token(token):
+    """Validate access token"""
+    expected_token = get_access_token()
+    if not expected_token:
+        # If no token is set, allow access (backward compatibility)
+        return True
+    return token == expected_token
+
 def load_bookings():
     """Load bookings from JSON file"""
     try:
@@ -239,6 +251,20 @@ def verify_admin_password():
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
 
+@app.route('/api/verify-access-token', methods=['POST'])
+def verify_access_token():
+    """API endpoint to verify access token"""
+    try:
+        data = request.get_json()
+        token = data.get('token', '')
+        
+        if validate_access_token(token):
+            return jsonify({'success': True, 'message': 'Token valid'})
+        else:
+            return jsonify({'success': False, 'message': 'Invalid token'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
+
 @app.route('/api/completed-slots', methods=['GET'])
 def get_completed_slots():
     """API endpoint to get list of timeslots that:
@@ -322,6 +348,11 @@ def get_completed_slots():
 @app.route('/api/bookings', methods=['POST'])
 def create_booking():
     """API endpoint to create a new booking"""
+    # Check access token
+    token = request.headers.get('X-Access-Token') or request.args.get('token', '')
+    if not validate_access_token(token):
+        return jsonify({'success': False, 'message': 'Access denied. Please scan QR code to book.'}), 403
+    
     try:
         data = request.get_json()
         
@@ -380,6 +411,11 @@ def create_booking():
 @app.route('/api/bookings/<booking_id>', methods=['DELETE'])
 def delete_booking(booking_id):
     """API endpoint to delete a booking by ID"""
+    # Check access token
+    token = request.headers.get('X-Access-Token') or request.args.get('token', '')
+    if not validate_access_token(token):
+        return jsonify({'success': False, 'message': 'Access denied. Please scan QR code.'}), 403
+    
     try:
         bookings_data = load_bookings()
         

@@ -261,6 +261,22 @@
             </div>
         </div>
     </div>
+
+    <!-- Access Required Modal (Simple message, no QR code) -->
+    <div id="accessRequiredModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3><i class="fas fa-lock"></i> Access Required</h3>
+            <p style="text-align: center; margin: 20px 0; color: #374151; font-size: 1rem;">
+                To make a booking, please scan the QR code available in the office.
+            </p>
+            <p style="text-align: center; margin: 10px 0; color: #6b7280; font-size: 0.9rem;">
+                The QR code will enable booking access for this session.
+            </p>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="closeAccessRequiredModal()">Close</button>
+            </div>
+        </div>
+    </div>
     
     <!-- JavaScript Files -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>

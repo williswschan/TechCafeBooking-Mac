@@ -41,6 +41,76 @@ let lunchBreakContentHeight = 0;
 let afternoonSlotsHeaderHeight = 0;
 
 // Initialize the application
+// Access token management
+let accessToken = null;
+
+async function initializeAccessToken() {
+    // Check URL for token parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenFromUrl = urlParams.get('token');
+    
+    if (tokenFromUrl) {
+        // Validate token with backend
+        await validateAndStoreToken(tokenFromUrl);
+        
+        // Clean URL after validation
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, '', cleanUrl);
+    } else {
+        // Check if token exists in sessionStorage
+        const storedToken = sessionStorage.getItem('accessToken');
+        if (storedToken) {
+            accessToken = storedToken;
+            console.log('✅ Access token loaded from session');
+        }
+    }
+}
+
+async function validateAndStoreToken(token) {
+    try {
+        const response = await fetch('/api/verify-access-token', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ token: token })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            accessToken = token;
+            sessionStorage.setItem('accessToken', token);
+            console.log('✅ Access token validated and stored');
+        } else {
+            console.log('❌ Invalid access token');
+            accessToken = null;
+            sessionStorage.removeItem('accessToken');
+        }
+    } catch (error) {
+        console.error('❌ Error validating token:', error);
+        accessToken = null;
+    }
+}
+
+function hasAccessToken() {
+    return accessToken !== null;
+}
+
+function showAccessRequiredModal() {
+    const modal = document.getElementById('accessRequiredModal');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
+function closeAccessRequiredModal() {
+    const modal = document.getElementById('accessRequiredModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     console.log('📱 DOM loaded, initializing app...');
     
@@ -61,6 +131,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 async function initializeApp() {
     console.log('✅ App initialized successfully');
+    
+    // Initialize access token first
+    await initializeAccessToken();
     
     // Detect device type first
     detectDeviceType();
@@ -1288,6 +1361,13 @@ function addSlotClickHandlers() {
 
 // Handle slot click
 async function handleSlotClick(slotElement) {
+    // Check if user has access token
+    if (!hasAccessToken()) {
+        // Show access required modal (simple message, no QR code)
+        showAccessRequiredModal();
+        return;
+    }
+    
     // Check if slot is already booked
     if (slotElement.classList.contains('booked')) {
         console.log(`❌ Slot is already booked, cannot open booking modal`);
@@ -1496,11 +1576,18 @@ async function confirmBooking() {
     
     try {
         // Call backend API to create booking
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+        
+        // Add access token if available
+        if (accessToken) {
+            headers['X-Access-Token'] = accessToken;
+        }
+        
         const response = await fetch('/api/bookings', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: headers,
             body: JSON.stringify(bookingData)
         });
         
@@ -1535,11 +1622,18 @@ async function confirmCancellation() {
     
     try {
         // Call backend API to delete booking
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+        
+        // Add access token if available
+        if (accessToken) {
+            headers['X-Access-Token'] = accessToken;
+        }
+        
         const response = await fetch(`/api/bookings/${bookingId}`, {
             method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: headers,
             body: JSON.stringify({ status: 'Cancelled' })
         });
         
@@ -1668,11 +1762,18 @@ async function submitCompletion(event) {
         console.log('🔄 Submitting completion for booking:', bookingId, 'with closure:', closure, 'and remark:', remark);
         
         // Call backend API to delete booking with "Completed" status and details
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+        
+        // Add access token if available
+        if (accessToken) {
+            headers['X-Access-Token'] = accessToken;
+        }
+        
         const response = await fetch(`/api/bookings/${bookingId}`, {
             method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: headers,
             body: JSON.stringify({ 
                 status: 'Completed',
                 remark: remark,
@@ -1976,8 +2077,8 @@ function handleTimeUpdate(data) {
             // Don't override for booked slots (keep their red gradient)
             if (!isBooked) {
                 // Future free slots should have normal light blue background
-                // Clear the inline style to let CSS handle it
-                slot.style.background = '';
+                // Explicitly set the blue gradient to ensure it shows correctly
+                slot.style.background = 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
             }
         }
     });
@@ -2045,8 +2146,8 @@ async function updateTimeVisualization() {
                     // Don't override for booked slots (keep their red gradient)
                     if (!isBooked) {
                         // Future free slots should have normal light blue background
-                        // Clear the inline style to let CSS handle it
-                        slot.style.background = '';
+                        // Explicitly set the blue gradient to ensure it shows correctly
+                        slot.style.background = 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
                     }
                 }
             });
