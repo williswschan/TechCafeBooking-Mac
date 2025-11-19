@@ -265,82 +265,87 @@ def verify_access_token():
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
 
-@app.route('/api/completed-slots', methods=['GET'])
-def get_completed_slots():
-    """API endpoint to get list of timeslots that:
-    1. Have a booking (exist in bookings.json)
-    2. Have NO "Completed" status record in CSV
-    3. The slot time has passed (current time >= slot time + 15 minutes)
+@app.route('/api/check-past-slot', methods=['GET'])
+def check_past_slot():
+    """API endpoint to check past slot status from CSV.
+    Returns:
+    - has_completed: True if slot has "Completed" status in CSV (should show "Booked")
+    - needs_dot: True if slot has booking but no "Completed" status (should show dot indicator)
+    Works for any date (today or past dates).
     """
     try:
         date = request.args.get('date')
-        if not date:
-            return jsonify({'success': False, 'message': 'Date parameter is required'})
+        time = request.args.get('time')
         
-        # Get current server time
-        now = datetime.now()
-        current_date = now.strftime('%Y-%m-%d')
-        current_time_minutes = now.hour * 60 + now.minute
-        
-        # Only check for today's date
-        if date != current_date:
-            return jsonify({
-                'success': True,
-                'completed_slots': []
-            })
-        
-        # Load all bookings for this date
-        bookings_data = load_bookings()
-        bookings_for_date = [
-            b for b in bookings_data.get('bookings', [])
-            if b.get('slot_date') == date
-        ]
+        if not date or not time:
+            return jsonify({'success': False, 'message': 'Date and time parameters are required'})
         
         # Create CSV filename based on date
         csv_filename = f"bookings_{date}.csv"
         csv_filepath = os.path.join('data', csv_filename)
         
-        # Get set of booking IDs that have "Completed" status in CSV
-        completed_booking_ids = set()
+        # Check if CSV file exists
+        has_completed = False
         if os.path.exists(csv_filepath):
             with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
                 reader = csv.DictReader(csvfile)
                 for row in reader:
-                    status = row.get('Status', '').strip()
-                    booking_id = row.get('Booking ID', '').strip()
-                    if status.lower() == 'completed' and booking_id:
-                        completed_booking_ids.add(booking_id)
-        
-        # Find slots that:
-        # 1. Have a booking
-        # 2. Booking ID is NOT in completed_booking_ids
-        # 3. Slot time has passed (current time >= slot time + 15 minutes)
-        slots_needing_completion = set()
-        
-        for booking in bookings_for_date:
-            booking_id = booking.get('booking_id', '')
-            slot_time_str = booking.get('slot_time', '')
-            
-            # Skip if booking ID is already completed
-            if booking_id in completed_booking_ids:
-                continue
-            
-            # Parse slot time
-            if slot_time_str:
-                try:
-                    hours, minutes = map(int, slot_time_str.split(':'))
-                    slot_time_minutes = hours * 60 + minutes
-                    slot_end_time = slot_time_minutes + 15  # 15-minute slots
+                    row_date = row.get('Date', '').strip()
+                    row_time = row.get('Time', '').strip()
+                    row_status = row.get('Status', '').strip()
                     
-                    # Check if slot time has passed
-                    if current_time_minutes >= slot_end_time:
-                        slots_needing_completion.add(slot_time_str)
-                except ValueError:
-                    continue
+                    if row_date == date and row_time == time and row_status.lower() == 'completed':
+                        has_completed = True
+                        break
+        
+        # Check if slot needs dot indicator (only for today's date)
+        needs_dot = False
+        now = datetime.now()
+        current_date = now.strftime('%Y-%m-%d')
+        current_time_minutes = now.hour * 60 + now.minute
+        
+        if date == current_date:
+            # Parse slot time
+            try:
+                hours, minutes = map(int, time.split(':'))
+                slot_time_minutes = hours * 60 + minutes
+                slot_end_time = slot_time_minutes + 15  # 15-minute slots
+            except ValueError:
+                slot_end_time = 0
+            
+            # Check if slot time has passed
+            if current_time_minutes >= slot_end_time:
+                # Load bookings for this date
+                bookings_data = load_bookings()
+                bookings_for_date = [
+                    b for b in bookings_data.get('bookings', [])
+                    if b.get('slot_date') == date and b.get('slot_time') == time
+                ]
+                
+                # If slot has a booking, check if it needs a dot
+                if bookings_for_date:
+                    # Get set of booking IDs that have "Completed" status in CSV
+                    completed_booking_ids = set()
+                    if os.path.exists(csv_filepath):
+                        with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
+                            reader = csv.DictReader(csvfile)
+                            for row in reader:
+                                row_status = row.get('Status', '').strip()
+                                booking_id = row.get('Booking ID', '').strip()
+                                if row_status.lower() == 'completed' and booking_id:
+                                    completed_booking_ids.add(booking_id)
+                    
+                    # Check if any booking is not completed
+                    for booking in bookings_for_date:
+                        booking_id = booking.get('booking_id', '')
+                        if booking_id and booking_id not in completed_booking_ids:
+                            needs_dot = True
+                            break
         
         return jsonify({
             'success': True,
-            'completed_slots': list(slots_needing_completion)
+            'has_completed': has_completed,
+            'needs_dot': needs_dot
         })
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})

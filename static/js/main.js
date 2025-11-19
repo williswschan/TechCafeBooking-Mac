@@ -313,52 +313,8 @@ async function loadExistingBookings() {
             });
         }
         
-        // Load completed slots indicators
-        await loadCompletedSlotsIndicators();
     } catch (error) {
         console.error('❌ Failed to load existing bookings:', error);
-    }
-}
-
-// Load completed slots indicators from CSV
-async function loadCompletedSlotsIndicators() {
-    try {
-        // Remove all existing indicators first
-        document.querySelectorAll('.time-slot .completed-indicator').forEach(indicator => {
-            indicator.remove();
-        });
-        
-        // Only show indicators in admin mode
-        if (!adminMode) {
-            return;
-        }
-        
-        // Get currently selected date
-        const selectedDate = getSelectedDate();
-        const selectedDateISO = convertDateToISOFormat(selectedDate);
-        
-        // Fetch slots that need completion (have booking, no Completed record, time passed)
-        const response = await fetch(`/api/completed-slots?date=${selectedDateISO}`);
-        const data = await response.json();
-        
-        if (data.success && data.completed_slots) {
-            console.log(`✅ Loaded ${data.completed_slots.length} slots needing completion for ${selectedDateISO}`);
-            
-            // Add indicators to slots that need completion
-            data.completed_slots.forEach(slotTime => {
-                const slotElement = document.querySelector(`[data-time="${slotTime}"]`);
-                if (slotElement) {
-                    // Check if indicator already exists
-                    if (!slotElement.querySelector('.completed-indicator')) {
-                        const indicator = document.createElement('div');
-                        indicator.className = 'completed-indicator';
-                        slotElement.appendChild(indicator);
-                    }
-                }
-            });
-        }
-    } catch (error) {
-        console.error('❌ Failed to load completed slots indicators:', error);
     }
 }
 
@@ -384,16 +340,28 @@ function toggleAdminMode() {
     if (adminMode) {
         adminBtn.classList.add('admin-active');
         console.log('👤 Admin mode activated');
+        
+        // Reset pastSlotChecked flags so indicators can be re-checked
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            delete slot.dataset.pastSlotChecked;
+        });
     } else {
         adminBtn.classList.remove('admin-active');
         console.log('👤 Admin mode deactivated');
+        
+        // Remove all dot indicators when admin mode is disabled
+        document.querySelectorAll('.time-slot .completed-indicator').forEach(indicator => {
+            indicator.remove();
+        });
     }
     
     // Reload bookings to update slot display (show/hide names)
     loadExistingBookings();
     
-    // Update completed slots indicators (red dots for bookings without Completed record and time passed)
-    loadCompletedSlotsIndicators();
+    // Re-check past slots when admin mode is enabled
+    if (adminMode) {
+        updateTimeVisualization();
+    }
 }
 
 // Show admin password modal
@@ -1020,6 +988,11 @@ function selectDate(dateType) {
         selectedTab.classList.add('active');
     }
     
+    // Reset pastSlotChecked flags for all slots when switching dates
+    document.querySelectorAll('.time-slot').forEach(slot => {
+        delete slot.dataset.pastSlotChecked;
+    });
+    
     // Regenerate time slots for the selected date
     generateTimeSlots();
     
@@ -1178,9 +1151,6 @@ function generateTimeSlots() {
     
     // Generate afternoon time slots
     generateAfternoonTimeSlots(afternoonRows, slotHeight, isPortrait);
-    
-    // Load completed slots indicators after generating slots
-    loadCompletedSlotsIndicators();
 }
 
 // Function to generate morning time slots
@@ -1922,8 +1892,14 @@ async function submitCompletion(event) {
             // Close completion details modal
             closeCompletionDetailsModal();
             
-            // Reload completed slots indicators (red dot should disappear once Completed record is created)
-            await loadCompletedSlotsIndicators();
+            // Reset pastSlotChecked flag for the completed slot and re-check it
+            const slotElement = document.querySelector(`[data-booking-id="${bookingId}"]`);
+            if (slotElement) {
+                delete slotElement.dataset.pastSlotChecked;
+                const selectedDate = getSelectedDate();
+                const selectedDateISO = convertDateToISOFormat(selectedDate);
+                checkAndUpdatePastSlot(slotElement, selectedDateISO);
+            }
             
             // The WebSocket will update the UI automatically
         } else {
@@ -2136,6 +2112,79 @@ function completeSwipeVerification() {
 let currentServerTime = null;
 let currentServerDate = null;
 
+// Check past slot status from CSV and update display (both "Booked" and dot indicator)
+async function checkAndUpdatePastSlot(slot, selectedDateISO) {
+    // Skip if already checked
+    if (slot.dataset.pastSlotChecked === 'true') {
+        return;
+    }
+    
+    const timeStr = slot.dataset.time;
+    if (!timeStr) return;
+    
+    try {
+        const response = await fetch(`/api/check-past-slot?date=${selectedDateISO}&time=${timeStr}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            return;
+        }
+        
+        // Mark as checked
+        slot.dataset.pastSlotChecked = 'true';
+        
+        // Handle "Completed" status - show "Booked" text
+        if (data.has_completed) {
+            // Update slot to show "Booked" if it's not already booked
+            if (!slot.classList.contains('booked')) {
+                slot.classList.remove('available');
+                slot.classList.add('booked');
+                slot.innerHTML = `
+                    <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
+                        ${timeStr}
+                    </div>
+                    <div style="color: #4b5563; margin-top: 2px; font-weight: bold;">
+                        Booked
+                    </div>
+                `;
+            }
+            
+            // Apply past slot styling
+            slot.classList.add('time-past');
+            slot.style.background = `
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(107, 114, 128, 0.2) 8px,
+                    rgba(107, 114, 128, 0.2) 10px
+                ),
+                linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)
+            `;
+            slot.style.backgroundBlendMode = 'normal';
+        }
+        
+        // Handle dot indicator (only in admin mode)
+        if (adminMode && data.needs_dot) {
+            // Remove existing indicator if any
+            const existingIndicator = slot.querySelector('.completed-indicator');
+            if (!existingIndicator) {
+                const indicator = document.createElement('div');
+                indicator.className = 'completed-indicator';
+                slot.appendChild(indicator);
+            }
+        } else {
+            // Remove indicator if it exists
+            const existingIndicator = slot.querySelector('.completed-indicator');
+            if (existingIndicator) {
+                existingIndicator.remove();
+            }
+        }
+    } catch (error) {
+        console.error('❌ Error checking past slot:', error);
+    }
+}
+
 // Start time visualization
 // Shared function to update a single slot's time-based visualization
 function updateSlotTimeVisualization(slot, currentServerTime) {
@@ -2154,6 +2203,13 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
     if (currentServerTime >= slotEndTime) {
         // Past slot - add time-past class for CSS styling
         slot.classList.add('time-past');
+        
+        // Check CSV for "Completed" status and dot indicator for past slots
+        // This works for any date (today or past dates)
+        const selectedDate = getSelectedDate();
+        const selectedDateISO = convertDateToISOFormat(selectedDate);
+        // Check CSV asynchronously (don't await to avoid blocking)
+        checkAndUpdatePastSlot(slot, selectedDateISO);
         // Past slot - use same colors as future slots with pattern overlay
         // Option 3: Pattern Overlay - diagonal black stripes
         if (isBooked) {
@@ -2326,6 +2382,12 @@ async function updateTimeVisualization() {
                         return;
                     }
                     
+                    // If viewing a past date, all slots are past, so check CSV for all of them
+                    if (selectedDateISO < currentServerDate) {
+                        // For past dates, all slots are past, so check CSV for all of them
+                        checkAndUpdatePastSlot(slot, selectedDateISO);
+                    }
+                    
                     // Remove time-past class and reset background properties
                     slot.classList.remove('time-past');
                     slot.style.backgroundBlendMode = '';
@@ -2333,7 +2395,7 @@ async function updateTimeVisualization() {
                     slot.style.backgroundPosition = '';
                     slot.style.backgroundRepeat = '';
                     
-                    // Set all slots to future colors (darker)
+                    // Set all slots to future colors (darker) - will be overridden if CSV check marks as booked
                     const isBooked = slot.classList.contains('booked');
                     if (isBooked) {
                         slot.style.background = 'linear-gradient(135deg, #fca5a5 0%, #f87171 100%)';
