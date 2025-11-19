@@ -720,6 +720,21 @@ body {
     background-blend-mode: normal;
     border-color: #64748b;
     opacity: 1;
+    position: relative; /* Required for dark overlay */
+}
+
+/* Dark overlay for legend to match past slots */
+.legend-box.time-past::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.15); /* 15% dark overlay - matches past slots */
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 1;
 }
 
 .legend-box.my-booking {
@@ -1002,7 +1017,53 @@ body {
     color: #1f2937 !important; /* Dark text for contrast on lighter medium background */
     cursor: not-allowed !important;
     opacity: 1 !important; /* Full opacity to show colors clearly */
-    position: relative; /* Required for pattern overlay */
+    position: relative; /* Required for pattern overlay and dark overlay */
+}
+
+/* Dark overlay for disabled feel - Option 1: Subtle dark overlay */
+.time-slot.time-past::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.15); /* 15% dark overlay - subtle but effective */
+    pointer-events: none; /* Allow clicks to pass through to slot */
+    border-radius: inherit; /* Match slot border radius */
+    z-index: 1; /* Above background but below text */
+}
+
+/* Ensure text content is above the overlay */
+.time-slot.time-past > div,
+.time-slot.time-current > div {
+    position: relative;
+    z-index: 2; /* Above the dark overlay */
+}
+
+/* Current slot - lighter dark overlay (still active but partially past) */
+.time-slot.time-current {
+    position: relative; /* Required for dark overlay */
+    cursor: not-allowed !important; /* Disabled cursor */
+}
+
+.time-slot.time-current::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.08); /* 8% dark overlay - lighter than past slots */
+    pointer-events: none; /* Allow clicks to pass through to slot */
+    border-radius: inherit; /* Match slot border radius */
+    z-index: 1; /* Above background but below text */
+}
+
+.time-slot.time-current:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    border-color: inherit !important; /* Keep original border color */
 }
 
 .time-slot.time-past.booked {
@@ -1010,18 +1071,20 @@ body {
     border-color: #ef4444 !important; /* Medium red border */
     color: #1f2937 !important; /* Dark text for readability on medium red */
     opacity: 1 !important; /* Full opacity */
-    cursor: pointer !important; /* Allow clicking on booked past slots */
-    position: relative; /* Required for pattern overlay */
+    cursor: not-allowed !important; /* Disabled cursor for all past slots */
+    position: relative; /* Required for pattern overlay and dark overlay */
 }
 
 .time-slot.time-past:hover {
     transform: none !important;
     box-shadow: none !important;
-    border-color: #e5e7eb !important;
+    border-color: inherit !important; /* Keep original border color */
 }
 
 .time-slot.time-past.booked:hover {
-    border-color: #e5e7eb !important;
+    border-color: inherit !important; /* Keep original border color */
+    transform: none !important;
+    box-shadow: none !important;
 }
 
 .time-text {
