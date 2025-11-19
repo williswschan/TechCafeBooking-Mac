@@ -615,6 +615,23 @@ body {
     font-size: 1rem;
 }
 
+/* Phone Mode - Reduce spacing between time and "Booked" text */
+.device-phone .time-slot.booked > div:last-child {
+    margin-top: 0px !important;
+}
+
+/* Desktop Device - Larger legend icon and text */
+.device-desktop .legend-box {
+    width: 28px !important;
+    height: 28px !important;
+    border-width: 2px;
+}
+
+.device-desktop .legend-item {
+    font-size: 1.1rem !important;
+    gap: 10px;
+}
+
 /* Desktop Device Font Sizes - Larger font for timeslots */
 /* Free slots (only one div) - use larger font */
 .device-desktop .time-slot > div:only-child {
@@ -691,7 +708,16 @@ body {
 }
 
 .legend-box.time-past {
-    background: linear-gradient(to right, #38bdf8 0%, #38bdf8 50%, #f87171 50%, #f87171 100%);
+    background: 
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 8px,
+            rgba(107, 114, 128, 0.2) 8px,
+            rgba(107, 114, 128, 0.2) 10px
+        ),
+        linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%);
+    background-blend-mode: normal;
     border-color: #64748b;
     opacity: 1;
 }

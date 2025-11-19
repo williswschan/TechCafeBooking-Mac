@@ -2155,38 +2155,38 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         // Past slot - add time-past class for CSS styling
         slot.classList.add('time-past');
         // Past slot - use same colors as future slots with pattern overlay
-        // Option 3: Pattern Overlay - diagonal grey stripes
+        // Option 3: Pattern Overlay - diagonal black stripes
         if (isBooked) {
-            // Past booked slot: future red color with diagonal grey stripe pattern overlay
+            // Past booked slot: future red color with diagonal black stripe pattern overlay
             slot.style.background = `
                 repeating-linear-gradient(
                     45deg,
                     transparent,
                     transparent 8px,
-                    rgba(0, 0, 0, 0.5) 8px,
-                    rgba(0, 0, 0, 0.5) 10px
+                    rgba(107, 114, 128, 0.2) 8px,
+                    rgba(107, 114, 128, 0.2) 10px
                 ),
                 linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)
             `;
-            slot.style.backgroundBlendMode = 'overlay';
+            slot.style.backgroundBlendMode = 'normal';
             // Update "Booked" text color to grey for past booked slots
             const bookedText = slot.querySelector('div:last-child');
             if (bookedText) {
                 bookedText.style.color = '#4b5563'; // Dark grey
             }
         } else {
-            // Past free slot: future blue color with diagonal grey stripe pattern overlay
+            // Past free slot: future blue color with diagonal black stripe pattern overlay
             slot.style.background = `
                 repeating-linear-gradient(
                     45deg,
                     transparent,
                     transparent 8px,
-                    rgba(0, 0, 0, 0.5) 8px,
-                    rgba(0, 0, 0, 0.5) 10px
+                    rgba(107, 114, 128, 0.2) 8px,
+                    rgba(107, 114, 128, 0.2) 10px
                 ),
                 linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)
             `;
-            slot.style.backgroundBlendMode = 'overlay';
+            slot.style.backgroundBlendMode = 'normal';
         }
     } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
         // Current slot - remove time-past class if present
@@ -2203,14 +2203,14 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         const progressPercent = progress * 100;
         
         if (isBooked) {
-            // Booked slot: lighter red (past portion with grey pattern) to darker red (future portion)
+            // Booked slot: lighter red (past portion with black pattern) to darker red (future portion)
             slot.style.background = `
                 repeating-linear-gradient(
                     45deg,
                     transparent,
                     transparent 8px,
-                    rgba(0, 0, 0, 0.5) 8px,
-                    rgba(0, 0, 0, 0.5) 10px
+                    rgba(107, 114, 128, 0.2) 8px,
+                    rgba(107, 114, 128, 0.2) 10px
                 ),
                 linear-gradient(to right, 
                     #fee2e2 0%,
@@ -2219,20 +2219,20 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                     #f87171 ${progressPercent}%,
                     #f87171 100%)
             `;
-            slot.style.backgroundBlendMode = 'overlay';
+            slot.style.backgroundBlendMode = 'normal';
             // Mask the pattern to only show on the past portion (left side)
             slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%`;
             slot.style.backgroundPosition = 'left top, 0 0';
             slot.style.backgroundRepeat = 'no-repeat, no-repeat';
         } else {
-            // Available slot: lighter blue (past portion with grey pattern) to darker blue (future portion)
+            // Available slot: lighter blue (past portion with black pattern) to darker blue (future portion)
             slot.style.background = `
                 repeating-linear-gradient(
                     45deg,
                     transparent,
                     transparent 8px,
-                    rgba(0, 0, 0, 0.5) 8px,
-                    rgba(0, 0, 0, 0.5) 10px
+                    rgba(107, 114, 128, 0.2) 8px,
+                    rgba(107, 114, 128, 0.2) 10px
                 ),
                 linear-gradient(to right, 
                     #e0f7ff 0%,
@@ -2241,7 +2241,7 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                     #7dd3fc ${progressPercent}%,
                     #7dd3fc 100%)
             `;
-            slot.style.backgroundBlendMode = 'overlay';
+            slot.style.backgroundBlendMode = 'normal';
             // Mask the pattern to only show on the past portion (left side)
             slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%`;
             slot.style.backgroundPosition = 'left top, 0 0';
