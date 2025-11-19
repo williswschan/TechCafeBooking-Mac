@@ -284,8 +284,10 @@ def check_past_slot():
         csv_filename = f"bookings_{date}.csv"
         csv_filepath = os.path.join('data', csv_filename)
         
-        # Check if CSV file exists
+        # Read CSV file once and extract both has_completed and completed_booking_ids
         has_completed = False
+        completed_booking_ids = set()
+        
         if os.path.exists(csv_filepath):
             with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
                 reader = csv.DictReader(csvfile)
@@ -293,10 +295,15 @@ def check_past_slot():
                     row_date = row.get('Date', '').strip()
                     row_time = row.get('Time', '').strip()
                     row_status = row.get('Status', '').strip()
+                    booking_id = row.get('Booking ID', '').strip()
                     
+                    # Check for "Completed" status for this specific slot
                     if row_date == date and row_time == time and row_status.lower() == 'completed':
                         has_completed = True
-                        break
+                    
+                    # Collect all completed booking IDs for dot indicator check
+                    if row_status.lower() == 'completed' and booking_id:
+                        completed_booking_ids.add(booking_id)
         
         # Check if slot needs dot indicator (only for today's date)
         needs_dot = False
@@ -322,20 +329,8 @@ def check_past_slot():
                     if b.get('slot_date') == date and b.get('slot_time') == time
                 ]
                 
-                # If slot has a booking, check if it needs a dot
+                # Check if any booking is not completed
                 if bookings_for_date:
-                    # Get set of booking IDs that have "Completed" status in CSV
-                    completed_booking_ids = set()
-                    if os.path.exists(csv_filepath):
-                        with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
-                            reader = csv.DictReader(csvfile)
-                            for row in reader:
-                                row_status = row.get('Status', '').strip()
-                                booking_id = row.get('Booking ID', '').strip()
-                                if row_status.lower() == 'completed' and booking_id:
-                                    completed_booking_ids.add(booking_id)
-                    
-                    # Check if any booking is not completed
                     for booking in bookings_for_date:
                         booking_id = booking.get('booking_id', '')
                         if booking_id and booking_id not in completed_booking_ids:
