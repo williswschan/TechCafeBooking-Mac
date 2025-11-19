@@ -2140,13 +2140,23 @@ async function checkAndUpdatePastSlot(slot, selectedDateISO) {
                 slot.classList.remove('available');
                 slot.classList.add('booked');
                 slot.innerHTML = `
-                    <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
+                    <div style="font-size: 0.9rem; font-weight: 600; color: #6b7280;">
                         ${timeStr}
                     </div>
-                    <div style="color: #4b5563; margin-top: 2px; font-weight: bold;">
+                    <div style="color: #6b7280; margin-top: 2px; font-weight: bold;">
                         Booked
                     </div>
                 `;
+            } else {
+                // Update existing text to grey for past slots
+                const timeDiv = slot.querySelector('div:first-child');
+                const bookedDiv = slot.querySelector('div:last-child');
+                if (timeDiv) {
+                    timeDiv.style.color = '#6b7280';
+                }
+                if (bookedDiv) {
+                    bookedDiv.style.color = '#6b7280';
+                }
             }
             
             // Apply past slot styling
@@ -2225,10 +2235,14 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                 linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)
             `;
             slot.style.backgroundBlendMode = 'normal';
-            // Update "Booked" text color to grey for past booked slots
+            // Update all text color to grey for past booked slots
+            const timeText = slot.querySelector('div:first-child');
             const bookedText = slot.querySelector('div:last-child');
+            if (timeText) {
+                timeText.style.color = '#6b7280'; // Medium grey
+            }
             if (bookedText) {
-                bookedText.style.color = '#4b5563'; // Dark grey
+                bookedText.style.color = '#6b7280'; // Medium grey
             }
         } else {
             // Past free slot: future blue color with diagonal black stripe pattern overlay
@@ -2243,6 +2257,11 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                 linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)
             `;
             slot.style.backgroundBlendMode = 'normal';
+            // Update time text color to grey for past free slots
+            const timeText = slot.querySelector('div:first-child');
+            if (timeText) {
+                timeText.style.color = '#6b7280'; // Medium grey
+            }
         }
     } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
         // Current slot - remove time-past class if present
