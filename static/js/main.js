@@ -583,10 +583,13 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
             `;
         }
         
-        // Add click handler for cancellation check
-        slotElement.onclick = function() {
+        // Add smart touch handler for cancellation check
+        addSmartTouchHandler(slotElement, function() {
             handleBookedSlotClick(this, booking);
-        };
+        }, {
+            maxMovement: 15,
+            preventScroll: true
+        });
         slotElement.style.cursor = 'pointer';
         
         console.log(`✅ Slot ${slotTime} marked as booked for ${booking.display_name}`);
@@ -620,8 +623,13 @@ function updateSlotAsAvailable(bookingId) {
             delete slot.dataset.bookingDeviceId;
             delete slot.dataset.kioskBook;
             
-            // Restore click handler
-            slot.onclick = function() { handleSlotClick(this); };
+            // Restore smart touch handler
+            addSmartTouchHandler(slot, function() {
+                handleSlotClick(this);
+            }, {
+                maxMovement: 15,
+                preventScroll: true
+            });
             slot.style.cursor = 'pointer';
             
             console.log(`✅ Slot restored to available for booking: ${bookingId}`);
@@ -793,11 +801,14 @@ async function initializeDateSelector() {
     // Update date tabs with calculated dates
     await updateDateTabs();
     
-    // Add click event listeners to date tabs
+    // Add smart touch handlers to date tabs
     const dateTabs = document.querySelectorAll('.date-tab');
     dateTabs.forEach(tab => {
-        tab.addEventListener('click', function() {
+        addSmartTouchHandler(tab, function() {
             selectDate(this.dataset.date);
+        }, {
+            maxMovement: 15,
+            preventScroll: true
         });
     });
     
@@ -1203,8 +1214,13 @@ function generateMorningTimeSlots(rows, slotHeight, isPortrait) {
             </div>
         `;
         
-        // Add click handler
-        timeSlot.onclick = function() { handleSlotClick(this); };
+        // Add smart touch handler
+        addSmartTouchHandler(timeSlot, function() {
+            handleSlotClick(this);
+        }, {
+            maxMovement: 15,
+            preventScroll: true
+        });
         
         morningGrid.appendChild(timeSlot);
     }
@@ -1230,8 +1246,7 @@ function generateAfternoonTimeSlots(rows, slotHeight, isPortrait) {
     const columns = isPortrait ? 3 : 5;
     const maxSlots = rows * columns;
     
-    // Show all 12 regular afternoon slots
-    for (let i = 0; i < afternoonTimes.length; i++) {
+    for (let i = 0; i < Math.min(afternoonTimes.length, maxSlots); i++) {
         const timeSlot = document.createElement('div');
         timeSlot.className = 'time-slot available';
         timeSlot.style.height = slotHeight + 'px';
@@ -1244,44 +1259,18 @@ function generateAfternoonTimeSlots(rows, slotHeight, isPortrait) {
             </div>
         `;
         
-        // Add click handler
-        timeSlot.onclick = function() { handleSlotClick(this); };
+        // Add smart touch handler
+        addSmartTouchHandler(timeSlot, function() {
+            handleSlotClick(this);
+        }, {
+            maxMovement: 15,
+            preventScroll: true
+        });
         
         afternoonGrid.appendChild(timeSlot);
     }
     
-    // Add "Next Day" slot after 16:45 (only on first two days, not third, and only in landscape mode)
-    const activeTab = document.querySelector('.date-tab.active');
-    const currentDateType = activeTab ? activeTab.dataset.date : null;
-    
-    // Only show "Next Day" slot on first two days (not on "next-next-working-day")
-    // Only show in landscape mode (not portrait)
-    // Check if we have space after showing all 12 regular slots
-    if (currentDateType !== 'next-next-working-day' && !isPortrait && afternoonTimes.length < maxSlots) {
-        const nextDaySlot = document.createElement('div');
-        nextDaySlot.className = 'time-slot available next-day-slot';
-        nextDaySlot.style.height = slotHeight + 'px';
-        nextDaySlot.dataset.time = 'next-day';
-        
-        // Always use future blue color (Option 5) - never affected by time visualization
-        nextDaySlot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
-        nextDaySlot.style.borderColor = '#0284c7';
-        
-        // Set slot content
-        nextDaySlot.innerHTML = `
-            <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
-                Next Day
-            </div>
-        `;
-        
-        // Add click handler to switch to next day
-        nextDaySlot.onclick = function() { handleNextDayClick(); };
-        
-        afternoonGrid.appendChild(nextDaySlot);
-        console.log(`🌙 Added "Next Day" slot after 16:45 (landscape mode only)`);
-    }
-    
-    console.log(`🌙 Generated ${afternoonTimes.length} afternoon slots (${rows} rows × ${columns} columns)`);
+    console.log(`🌙 Generated ${Math.min(afternoonTimes.length, maxSlots)} afternoon slots (${rows} rows × ${columns} columns)`);
 }
 
 function calculateAvailableHeight() {
@@ -1380,32 +1369,117 @@ function initializeBooking() {
     initializeSwipeVerification();
 }
 
-// Add click handlers to time slots
+// ========================================
+// SMART TOUCH HANDLING (for iPad/touch devices)
+// ========================================
+
+// Smart touch handler - distinguishes taps from scrolls
+// Tracks touch movement and only triggers click if movement is minimal
+function addSmartTouchHandler(element, clickHandler, options = {}) {
+    const {
+        maxMovement = 15, // Maximum pixels of movement to still count as a click
+        preventScroll = true // Prevent default scroll behavior
+    } = options;
+    
+    let touchStartX = null;
+    let touchStartY = null;
+    let touchStartTime = null;
+    let isScrolling = false;
+    let touchHandled = false; // Track if touch event already handled the click
+    
+    // Touch start - record initial position
+    element.addEventListener('touchstart', function(e) {
+        const touch = e.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        touchStartTime = Date.now();
+        isScrolling = false;
+        touchHandled = false; // Reset flag
+        
+        if (preventScroll) {
+            // Prevent default scroll on this element
+            element.style.touchAction = 'manipulation';
+        }
+    }, { passive: false });
+    
+    // Touch move - check if user is scrolling
+    element.addEventListener('touchmove', function(e) {
+        if (touchStartX === null || touchStartY === null) return;
+        
+        const touch = e.touches[0];
+        const deltaX = Math.abs(touch.clientX - touchStartX);
+        const deltaY = Math.abs(touch.clientY - touchStartY);
+        const totalMovement = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        
+        // If movement exceeds threshold, it's a scroll, not a click
+        if (totalMovement > maxMovement) {
+            isScrolling = true;
+        }
+    }, { passive: true });
+    
+    // Touch end - trigger click if it was a tap (not a scroll)
+    element.addEventListener('touchend', function(e) {
+        if (touchStartX === null || touchStartY === null) return;
+        
+        const touch = e.changedTouches[0];
+        const deltaX = Math.abs(touch.clientX - touchStartX);
+        const deltaY = Math.abs(touch.clientY - touchStartY);
+        const totalMovement = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        const touchDuration = Date.now() - touchStartTime;
+        
+        // Only trigger click if:
+        // 1. Movement was minimal (within threshold)
+        // 2. User wasn't scrolling
+        // 3. Touch duration was reasonable (< 500ms to avoid long press)
+        if (!isScrolling && totalMovement <= maxMovement && touchDuration < 500) {
+            // Prevent default to avoid double-firing with click event
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Mark as handled to prevent click event from firing
+            touchHandled = true;
+            
+            // Trigger the click handler
+            if (clickHandler) {
+                clickHandler.call(element, e);
+            }
+        }
+        
+        // Reset tracking
+        touchStartX = null;
+        touchStartY = null;
+        touchStartTime = null;
+        isScrolling = false;
+        
+        // Reset touchHandled flag after a short delay to allow click event to check it
+        setTimeout(() => {
+            touchHandled = false;
+        }, 300);
+    }, { passive: false });
+    
+    // Also keep regular click handler for mouse/desktop users
+    // On touch devices, this will fire ~300ms after touchend, but we prevent it if touch already handled
+    element.addEventListener('click', function(e) {
+        // Only handle click if it wasn't already handled by touch event
+        if (!touchHandled && clickHandler) {
+            clickHandler.call(element, e);
+        }
+    });
+}
+
+// Add click handlers to time slots (with smart touch support)
 function addSlotClickHandlers() {
     const timeSlots = document.querySelectorAll('.time-slot');
     timeSlots.forEach(slot => {
-        slot.addEventListener('click', function() {
+        // Use smart touch handler for better iPad/touch device support
+        addSmartTouchHandler(slot, function() {
             handleSlotClick(this);
+        }, {
+            maxMovement: 15, // Allow up to 15px movement
+            preventScroll: true
         });
     });
-    console.log(`✅ Added click handlers to ${timeSlots.length} time slots`);
-}
-
-// Handle "Next Day" slot click
-function handleNextDayClick() {
-    const activeTab = document.querySelector('.date-tab.active');
-    if (!activeTab) return;
-    
-    const currentDateType = activeTab.dataset.date;
-    
-    // Switch to next day based on current day
-    if (currentDateType === 'current-working-day') {
-        selectDate('next-working-day');
-    } else if (currentDateType === 'next-working-day') {
-        selectDate('next-next-working-day');
-    }
-    
-    console.log(`📅 Switched to next day from ${currentDateType}`);
+    console.log(`✅ Added smart touch handlers to ${timeSlots.length} time slots`);
 }
 
 // Handle slot click
@@ -2080,26 +2154,43 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
     if (currentServerTime >= slotEndTime) {
         // Past slot - add time-past class for CSS styling
         slot.classList.add('time-past');
-        // Past slot - Option 1 approach: same colors as future but with 50% opacity
+        // Past slot - use same colors as future slots with pattern overlay
+        // Option 3: Pattern Overlay - diagonal grey stripes
         if (isBooked) {
-            // Past booked slot: Option 5 red with 50% opacity
-            slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
-            slot.style.opacity = '0.5';
+            // Past booked slot: future red color with diagonal grey stripe pattern overlay
+            slot.style.background = `
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(0, 0, 0, 0.5) 8px,
+                    rgba(0, 0, 0, 0.5) 10px
+                ),
+                linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)
+            `;
+            slot.style.backgroundBlendMode = 'overlay';
             // Update "Booked" text color to grey for past booked slots
             const bookedText = slot.querySelector('div:last-child');
             if (bookedText) {
                 bookedText.style.color = '#4b5563'; // Dark grey
             }
         } else {
-            // Past free slot: Option 5 blue with 50% opacity
-            slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
-            slot.style.opacity = '0.5';
+            // Past free slot: future blue color with diagonal grey stripe pattern overlay
+            slot.style.background = `
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(0, 0, 0, 0.5) 8px,
+                    rgba(0, 0, 0, 0.5) 10px
+                ),
+                linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)
+            `;
+            slot.style.backgroundBlendMode = 'overlay';
         }
     } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
         // Current slot - remove time-past class if present
         slot.classList.remove('time-past');
-        // Remove opacity for current slot (full opacity)
-        slot.style.opacity = '1';
         // Restore "Booked" text color to red for current/future booked slots
         if (isBooked) {
             const bookedText = slot.querySelector('div:last-child');
@@ -2107,45 +2198,75 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                 bookedText.style.color = '#dc2626'; // Red
             }
         }
-        // Current slot - horizontal gradient showing timeline (past on left, future on right)
+        // Current slot - gradient based on progress with pattern overlay on past portion
         const progress = (currentServerTime - slotTime) / 15;
         const progressPercent = progress * 100;
         
         if (isBooked) {
-            // Booked slot: horizontal gradient with past portion (50% opacity) and future portion (full opacity)
-            // Creates a visible dividing line at current time position
-            slot.style.background = `linear-gradient(to right, 
-                rgba(248, 113, 113, 0.5) 0%, 
-                rgba(248, 113, 113, 0.5) ${progressPercent}%, 
-                rgba(239, 68, 68, 1) ${progressPercent}%, 
-                rgba(239, 68, 68, 1) 100%)`;
-            slot.style.opacity = '1'; // Full opacity for the element, opacity handled in rgba
+            // Booked slot: lighter red (past portion with grey pattern) to darker red (future portion)
+            slot.style.background = `
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(0, 0, 0, 0.5) 8px,
+                    rgba(0, 0, 0, 0.5) 10px
+                ),
+                linear-gradient(to right, 
+                    #fee2e2 0%,
+                    #fee2e2 ${progressPercent}%,
+                    #fca5a5 ${progressPercent}%,
+                    #f87171 ${progressPercent}%,
+                    #f87171 100%)
+            `;
+            slot.style.backgroundBlendMode = 'overlay';
+            // Mask the pattern to only show on the past portion (left side)
+            slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%`;
+            slot.style.backgroundPosition = 'left top, 0 0';
+            slot.style.backgroundRepeat = 'no-repeat, no-repeat';
         } else {
-            // Available slot: horizontal gradient with past portion (50% opacity) and future portion (full opacity)
-            slot.style.background = `linear-gradient(to right, 
-                rgba(56, 189, 248, 0.5) 0%, 
-                rgba(56, 189, 248, 0.5) ${progressPercent}%, 
-                rgba(14, 165, 233, 1) ${progressPercent}%, 
-                rgba(14, 165, 233, 1) 100%)`;
-            slot.style.opacity = '1'; // Full opacity for the element, opacity handled in rgba
+            // Available slot: lighter blue (past portion with grey pattern) to darker blue (future portion)
+            slot.style.background = `
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(0, 0, 0, 0.5) 8px,
+                    rgba(0, 0, 0, 0.5) 10px
+                ),
+                linear-gradient(to right, 
+                    #e0f7ff 0%,
+                    #e0f7ff ${progressPercent}%,
+                    #bae6fd ${progressPercent}%,
+                    #7dd3fc ${progressPercent}%,
+                    #7dd3fc 100%)
+            `;
+            slot.style.backgroundBlendMode = 'overlay';
+            // Mask the pattern to only show on the past portion (left side)
+            slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%`;
+            slot.style.backgroundPosition = 'left top, 0 0';
+            slot.style.backgroundRepeat = 'no-repeat, no-repeat';
         }
     } else {
         // Future slot - remove time-past class if present
         slot.classList.remove('time-past');
-        // Remove opacity for future slots
-        slot.style.opacity = '1';
-        // Future slot - normal background (Option 5 colors: darker blue and red)
+        // Remove pattern overlay blend mode and reset background properties
+        slot.style.backgroundBlendMode = '';
+        slot.style.backgroundSize = '';
+        slot.style.backgroundPosition = '';
+        slot.style.backgroundRepeat = '';
+        // Future slot - normal background (darker colors)
         if (isBooked) {
-            // Future booked slots: explicitly set red gradient to override any previous styles
-            slot.style.background = 'linear-gradient(135deg, #f87171 0%, #ef4444 100%)';
+            // Future booked slots: darker red gradient
+            slot.style.background = 'linear-gradient(135deg, #fca5a5 0%, #f87171 100%)';
             // Ensure "Booked" text color is red for future booked slots
             const bookedText = slot.querySelector('div:last-child');
             if (bookedText) {
                 bookedText.style.color = '#dc2626'; // Red
             }
         } else {
-            // Future free slots: Option 5 darker blue
-            slot.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)';
+            // Future free slots: darker blue gradient
+            slot.style.background = 'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)';
         }
     }
 }
@@ -2166,10 +2287,6 @@ function shouldApplyTimeVisualization(serverDate) {
 function updateAllSlotsTimeVisualization() {
     const slots = document.querySelectorAll('.time-slot');
     slots.forEach(slot => {
-        // Skip "Next Day" slot - it should always use future blue color
-        if (slot.classList.contains('next-day-slot')) {
-            return;
-        }
         updateSlotTimeVisualization(slot, currentServerTime);
     });
 }
@@ -2197,11 +2314,41 @@ async function updateTimeVisualization() {
             currentServerTime = data.time.total_minutes;
             currentServerDate = data.time.date_string;
             
-            // Only show time visualization for today (server date)
-            if (!shouldApplyTimeVisualization(currentServerDate)) {
-                return; // Don't clear anything, just skip
+            const selectedDate = getSelectedDate();
+            const selectedDateISO = convertDateToISOFormat(selectedDate);
+            
+            // If viewing a future date (not today), set all slots to future colors
+            if (selectedDateISO !== currentServerDate) {
+                const slots = document.querySelectorAll('.time-slot');
+                slots.forEach(slot => {
+                    // Skip "Next Day" slot
+                    if (slot.classList.contains('next-day-slot')) {
+                        return;
+                    }
+                    
+                    // Remove time-past class and reset background properties
+                    slot.classList.remove('time-past');
+                    slot.style.backgroundBlendMode = '';
+                    slot.style.backgroundSize = '';
+                    slot.style.backgroundPosition = '';
+                    slot.style.backgroundRepeat = '';
+                    
+                    // Set all slots to future colors (darker)
+                    const isBooked = slot.classList.contains('booked');
+                    if (isBooked) {
+                        slot.style.background = 'linear-gradient(135deg, #fca5a5 0%, #f87171 100%)';
+                        const bookedText = slot.querySelector('div:last-child');
+                        if (bookedText) {
+                            bookedText.style.color = '#dc2626'; // Red
+                        }
+                    } else {
+                        slot.style.background = 'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)';
+                    }
+                });
+                return;
             }
             
+            // For today, apply time-based visualization
             // Update background colors for all slots
             updateAllSlotsTimeVisualization();
         }
