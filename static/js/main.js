@@ -2112,6 +2112,41 @@ function completeSwipeVerification() {
 let currentServerTime = null;
 let currentServerDate = null;
 
+// Helper function to get past slot pattern overlay gradient
+function getPastSlotPatternOverlay() {
+    return `
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 8px,
+            rgba(107, 114, 128, 0.2) 8px,
+            rgba(107, 114, 128, 0.2) 10px
+        )`;
+}
+
+// Helper function to set past slot text color to grey
+function setPastSlotTextColor(slot) {
+    const timeText = slot.querySelector('div:first-child');
+    const bookedText = slot.querySelector('div:last-child');
+    if (timeText) {
+        timeText.style.color = '#6b7280'; // Medium grey
+    }
+    if (bookedText) {
+        bookedText.style.color = '#6b7280'; // Medium grey
+    }
+}
+
+// Helper function to apply past slot styling
+function applyPastSlotStyling(slot, isBooked) {
+    slot.classList.add('time-past');
+    const baseGradient = isBooked 
+        ? 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)'
+        : 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
+    slot.style.background = `${getPastSlotPatternOverlay()},\n${baseGradient}`;
+    slot.style.backgroundBlendMode = 'normal';
+    setPastSlotTextColor(slot);
+}
+
 // Check past slot status from CSV and update display (both "Booked" and dot indicator)
 async function checkAndUpdatePastSlot(slot, selectedDateISO) {
     // Skip if already checked
@@ -2149,29 +2184,11 @@ async function checkAndUpdatePastSlot(slot, selectedDateISO) {
                 `;
             } else {
                 // Update existing text to grey for past slots
-                const timeDiv = slot.querySelector('div:first-child');
-                const bookedDiv = slot.querySelector('div:last-child');
-                if (timeDiv) {
-                    timeDiv.style.color = '#6b7280';
-                }
-                if (bookedDiv) {
-                    bookedDiv.style.color = '#6b7280';
-                }
+                setPastSlotTextColor(slot);
             }
             
             // Apply past slot styling
-            slot.classList.add('time-past');
-            slot.style.background = `
-                repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 8px,
-                    rgba(107, 114, 128, 0.2) 8px,
-                    rgba(107, 114, 128, 0.2) 10px
-                ),
-                linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)
-            `;
-            slot.style.backgroundBlendMode = 'normal';
+            applyPastSlotStyling(slot, true);
         }
         
         // Handle dot indicator (only in admin mode)
@@ -2223,47 +2240,7 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         checkAndUpdatePastSlot(slot, selectedDateISO);
         // Past slot - use same colors as future slots with pattern overlay
         // Option 3: Pattern Overlay - diagonal black stripes
-        if (isBooked) {
-            // Past booked slot: future red color with diagonal black stripe pattern overlay
-            slot.style.background = `
-                repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 8px,
-                    rgba(107, 114, 128, 0.2) 8px,
-                    rgba(107, 114, 128, 0.2) 10px
-                ),
-                linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)
-            `;
-            slot.style.backgroundBlendMode = 'normal';
-            // Update all text color to grey for past booked slots
-            const timeText = slot.querySelector('div:first-child');
-            const bookedText = slot.querySelector('div:last-child');
-            if (timeText) {
-                timeText.style.color = '#6b7280'; // Medium grey
-            }
-            if (bookedText) {
-                bookedText.style.color = '#6b7280'; // Medium grey
-            }
-        } else {
-            // Past free slot: future blue color with diagonal black stripe pattern overlay
-            slot.style.background = `
-                repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 8px,
-                    rgba(107, 114, 128, 0.2) 8px,
-                    rgba(107, 114, 128, 0.2) 10px
-                ),
-                linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)
-            `;
-            slot.style.backgroundBlendMode = 'normal';
-            // Update time text color to grey for past free slots
-            const timeText = slot.querySelector('div:first-child');
-            if (timeText) {
-                timeText.style.color = '#6b7280'; // Medium grey
-            }
-        }
+        applyPastSlotStyling(slot, isBooked);
     } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
         // Current slot - remove time-past class if present, add time-current class
         slot.classList.remove('time-past');
@@ -2420,8 +2397,9 @@ async function updateTimeVisualization() {
                         checkAndUpdatePastSlot(slot, selectedDateISO);
                     }
                     
-                    // Remove time-past class and reset background properties
+                    // Remove time-past and time-current classes and reset background properties
                     slot.classList.remove('time-past');
+                    slot.classList.remove('time-current');
                     slot.style.backgroundBlendMode = '';
                     slot.style.backgroundSize = '';
                     slot.style.backgroundPosition = '';
