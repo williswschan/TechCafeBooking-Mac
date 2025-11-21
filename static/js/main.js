@@ -2211,8 +2211,9 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
     
     // Only change background color, NOT innerHTML or any other properties
     if (currentServerTime >= slotEndTime) {
-        // Past slot - add time-past class for CSS styling
+        // Past slot - add time-past class for CSS styling, remove time-current if present
         slot.classList.add('time-past');
+        slot.classList.remove('time-current');
         
         // Check CSV for "Completed" status and dot indicator for past slots
         // This works for any date (today or past dates)
@@ -2264,8 +2265,9 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
             }
         }
     } else if (currentServerTime >= slotTime && currentServerTime < slotEndTime) {
-        // Current slot - remove time-past class if present
+        // Current slot - remove time-past class if present, add time-current class
         slot.classList.remove('time-past');
+        slot.classList.add('time-current');
         // Restore "Booked" text color to red for current/future booked slots
         if (isBooked) {
             const bookedText = slot.querySelector('div:last-child');
@@ -2277,8 +2279,13 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         const progress = (currentServerTime - slotTime) / 15;
         const progressPercent = progress * 100;
         
+        // Set dark overlay to only cover past portion (left side)
+        slot.style.setProperty('--progress-percent', `${progressPercent}%`);
+        
         if (isBooked) {
-            // Booked slot: lighter red (past portion with black pattern) to darker red (future portion)
+            // Booked slot: past portion matches past booked slot exactly, future portion is darker red
+            // Past portion: same gradient colors as past booked slots (#fee2e2 to #fca5a5)
+            // Use two-layer approach: pattern overlay (masked to past) + gradient that transitions from past to future
             slot.style.background = `
                 repeating-linear-gradient(
                     45deg,
@@ -2289,18 +2296,20 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                 ),
                 linear-gradient(to right, 
                     #fee2e2 0%,
-                    #fee2e2 ${progressPercent}%,
+                    #fca5a5 ${progressPercent}%,
                     #fca5a5 ${progressPercent}%,
                     #f87171 ${progressPercent}%,
                     #f87171 100%)
             `;
             slot.style.backgroundBlendMode = 'normal';
-            // Mask the pattern to only show on the past portion (left side)
+            // Mask the pattern to only show on the past portion (left side) - same as past slots
             slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%`;
             slot.style.backgroundPosition = 'left top, 0 0';
             slot.style.backgroundRepeat = 'no-repeat, no-repeat';
         } else {
-            // Available slot: lighter blue (past portion with black pattern) to darker blue (future portion)
+            // Available slot: past portion matches past free slot exactly, future portion is darker blue
+            // Past portion: same gradient colors as past free slots (#e0f7ff to #bae6fd)
+            // Use two-layer approach: pattern overlay (masked to past) + gradient that transitions from past to future
             slot.style.background = `
                 repeating-linear-gradient(
                     45deg,
@@ -2311,20 +2320,21 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                 ),
                 linear-gradient(to right, 
                     #e0f7ff 0%,
-                    #e0f7ff ${progressPercent}%,
+                    #bae6fd ${progressPercent}%,
                     #bae6fd ${progressPercent}%,
                     #7dd3fc ${progressPercent}%,
                     #7dd3fc 100%)
             `;
             slot.style.backgroundBlendMode = 'normal';
-            // Mask the pattern to only show on the past portion (left side)
+            // Mask the pattern to only show on the past portion (left side) - same as past slots
             slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%`;
             slot.style.backgroundPosition = 'left top, 0 0';
             slot.style.backgroundRepeat = 'no-repeat, no-repeat';
         }
     } else {
-        // Future slot - remove time-past class if present
+        // Future slot - remove time-past and time-current classes if present
         slot.classList.remove('time-past');
+        slot.classList.remove('time-current');
         // Remove pattern overlay blend mode and reset background properties
         slot.style.backgroundBlendMode = '';
         slot.style.backgroundSize = '';
@@ -2400,6 +2410,9 @@ async function updateTimeVisualization() {
                     if (slot.classList.contains('next-day-slot')) {
                         return;
                     }
+                    
+                    // Remove time-current class when viewing non-today dates
+                    slot.classList.remove('time-current');
                     
                     // If viewing a past date, all slots are past, so check CSV for all of them
                     if (selectedDateISO < currentServerDate) {

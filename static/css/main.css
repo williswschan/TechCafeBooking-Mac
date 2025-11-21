@@ -896,15 +896,18 @@ body {
 
 /* Completed indicator circle in top left corner */
 .time-slot .completed-indicator {
-    position: absolute;
-    top: 6px;
-    left: 6px;
+    position: absolute !important;
+    top: 6px !important;
+    left: 6px !important;
     width: 8px;
     height: 8px;
     background-color: #dc2626; /* Red color for completed without closure */
     border-radius: 50%;
-    z-index: 2;
+    z-index: 10 !important; /* Higher than text divs (z-index: 2) to ensure it's on top */
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    pointer-events: none; /* Don't interfere with slot clicks */
+    margin: 0 !important; /* Remove any flexbox margins */
+    flex: none !important; /* Don't participate in flexbox layout */
 }
 
 .time-slot:hover {
@@ -1002,7 +1005,57 @@ body {
     color: #1f2937 !important; /* Dark text for contrast on lighter medium background */
     cursor: not-allowed !important;
     opacity: 1 !important; /* Full opacity to show colors clearly */
-    position: relative; /* Required for pattern overlay */
+    position: relative; /* Required for pattern overlay and dark overlay */
+}
+
+/* Dark overlay for disabled feel - Option 1: Subtle dark overlay */
+.time-slot.time-past::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.15); /* 15% dark overlay - subtle but effective */
+    pointer-events: none; /* Allow clicks to pass through to slot */
+    border-radius: inherit; /* Match slot border radius */
+    z-index: 1; /* Above background but below text */
+}
+
+/* Ensure text content is above the overlay */
+.time-slot.time-past > div,
+.time-slot.time-current > div {
+    position: relative;
+    z-index: 2; /* Above the dark overlay */
+}
+
+/* Current slot - lighter dark overlay on past portion only */
+.time-slot.time-current {
+    position: relative; /* Required for dark overlay */
+    cursor: pointer !important; /* Allow booking - pointer cursor */
+}
+
+.time-slot.time-current::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--progress-percent, 0%);
+    height: 100%;
+    background: rgba(0, 0, 0, 0.04); /* 4% dark overlay - much lighter than past slots (15%) to distinguish current slot */
+    pointer-events: none; /* Allow clicks to pass through to slot */
+    border-top-left-radius: 12px; /* Match slot border radius on left side */
+    border-bottom-left-radius: 12px;
+    border-top-right-radius: 0; /* No rounding on right edge */
+    border-bottom-right-radius: 0;
+    z-index: 1; /* Above background but below text */
+}
+
+/* Current slots can still be hovered and clicked */
+.time-slot.time-current:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(220, 38, 38, 0.15) !important;
+    border-color: #dc2626 !important;
 }
 
 .time-slot.time-past.booked {
@@ -1010,18 +1063,20 @@ body {
     border-color: #ef4444 !important; /* Medium red border */
     color: #1f2937 !important; /* Dark text for readability on medium red */
     opacity: 1 !important; /* Full opacity */
-    cursor: pointer !important; /* Allow clicking on booked past slots */
-    position: relative; /* Required for pattern overlay */
+    cursor: not-allowed !important; /* Disabled cursor by default */
+    position: relative; /* Required for pattern overlay and dark overlay */
 }
 
 .time-slot.time-past:hover {
     transform: none !important;
     box-shadow: none !important;
-    border-color: #e5e7eb !important;
+    border-color: inherit !important; /* Keep original border color */
 }
 
 .time-slot.time-past.booked:hover {
-    border-color: #e5e7eb !important;
+    border-color: inherit !important; /* Keep original border color */
+    transform: none !important;
+    box-shadow: none !important;
 }
 
 .time-text {
