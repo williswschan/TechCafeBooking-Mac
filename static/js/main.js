@@ -1128,7 +1128,7 @@ function generateTimeSlots() {
     
     // Calculate orientation directly to ensure fresh value
     const isPortrait = window.innerHeight > window.innerWidth;
-    const morningRows = isPortrait ? 3 : 2;
+    const morningRows = isPortrait ? 4 : 2; // 4 rows in portrait to fit all 10 morning slots (09:30-11:45)
     const afternoonRows = isPortrait ? 4 : 3;
     const totalRows = morningRows + afternoonRows;
     
