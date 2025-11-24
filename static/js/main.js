@@ -173,6 +173,9 @@ async function initializeApp() {
     // Initialize booking functionality
     initializeBooking();
     
+    // Initialize export hotkeys
+    initializeExportHotkeys();
+    
     // Start time visualization and auto-complete
     startTimeVisualization();
 }
@@ -384,6 +387,184 @@ function toggleAdminMode() {
     if (adminMode) {
         updateTimeVisualization();
     }
+}
+
+// Export CSV file for a specific date (kept for backward compatibility if needed)
+async function exportCSV(dateISO) {
+    try {
+        const response = await fetch(`/api/export-csv/${dateISO}`);
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            console.error('❌ Error exporting CSV:', errorData.message);
+            alert(`Error exporting CSV: ${errorData.message}`);
+            return;
+        }
+        
+        // Get filename from Content-Disposition header or use default
+        const contentDisposition = response.headers.get('Content-Disposition');
+        let filename = `bookings_${dateISO}.csv`;
+        if (contentDisposition) {
+            const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
+            if (filenameMatch) {
+                filename = filenameMatch[1];
+            }
+        }
+        
+        // Create blob and download
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        console.log(`✅ CSV exported: ${filename}`);
+    } catch (error) {
+        console.error('❌ Error exporting CSV:', error);
+        alert(`Error exporting CSV: ${error.message}`);
+    }
+}
+
+// Export all CSV files and bookings.json as a ZIP file
+async function exportAll() {
+    try {
+        console.log('📦 Exporting all files...');
+        const response = await fetch('/api/export-all');
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            console.error('❌ Error exporting files:', errorData.message);
+            alert(`Error exporting files: ${errorData.message}`);
+            return;
+        }
+        
+        // Get filename from Content-Disposition header
+        const contentDisposition = response.headers.get('Content-Disposition');
+        let filename = 'techcafe_export.zip';
+        if (contentDisposition) {
+            const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
+            if (filenameMatch) {
+                filename = filenameMatch[1];
+            }
+        }
+        
+        // Create blob and download
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        console.log(`✅ All files exported: ${filename}`);
+        alert(`✅ Export successful! Downloaded: ${filename}`);
+    } catch (error) {
+        console.error('❌ Error exporting files:', error);
+        alert(`Error exporting files: ${error.message}`);
+    }
+}
+
+// Import ZIP file and replace all corresponding files
+async function importAll() {
+    try {
+        // Create file input element
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.zip';
+        input.style.display = 'none';
+        
+        // Handle file selection
+        input.onchange = async function(event) {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            
+            // Validate file type
+            if (!file.name.endsWith('.zip')) {
+                alert('❌ Please select a ZIP file');
+                return;
+            }
+            
+            // Confirm before importing
+            const confirmed = confirm(`⚠️ This will replace all CSV files and bookings.json with the contents of ${file.name}.\n\nAre you sure you want to continue?`);
+            if (!confirmed) {
+                return;
+            }
+            
+            // Create FormData and send to backend
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            console.log('📥 Importing files...');
+            
+            try {
+                const response = await fetch('/api/import-all', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log(`✅ Files imported successfully: ${result.files_imported} file(s)`);
+                    alert(`✅ Import successful! ${result.files_imported} file(s) imported.\n\nPlease refresh the page to see the updated data.`);
+                    
+                    // Optionally reload the page to reflect changes
+                    // window.location.reload();
+                } else {
+                    console.error('❌ Error importing files:', result.message);
+                    alert(`❌ Error importing files: ${result.message}`);
+                }
+            } catch (error) {
+                console.error('❌ Error importing files:', error);
+                alert(`Error importing files: ${error.message}`);
+            }
+            
+            // Clean up
+            document.body.removeChild(input);
+        };
+        
+        // Trigger file picker
+        document.body.appendChild(input);
+        input.click();
+        
+    } catch (error) {
+        console.error('❌ Error setting up import:', error);
+        alert(`Error setting up import: ${error.message}`);
+    }
+}
+
+// Initialize hotkey handlers for export and import (admin mode only)
+function initializeExportHotkeys() {
+    document.addEventListener('keydown', function(event) {
+        // Only process if admin mode is active
+        if (!adminMode) {
+            return;
+        }
+        
+        // Check for Ctrl+Shift (or Cmd+Shift on Mac)
+        const isModifierPressed = (event.ctrlKey || event.metaKey) && event.shiftKey;
+        
+        if (isModifierPressed) {
+            if (event.key === 'E' || event.key === 'e') {
+                // Export all files as ZIP
+                event.preventDefault();
+                exportAll();
+            } else if (event.key === 'I' || event.key === 'i') {
+                // Import ZIP file
+                event.preventDefault();
+                importAll();
+            }
+        }
+    });
 }
 
 // Show admin password modal

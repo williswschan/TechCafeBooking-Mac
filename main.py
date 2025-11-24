@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify, request, send_file
 from flask_socketio import SocketIO, emit, join_room, leave_room
 import os
 import json
@@ -6,6 +6,10 @@ import csv
 from datetime import datetime, timedelta
 import threading
 import time
+import zipfile
+import io
+import tempfile
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key-here'
@@ -344,6 +348,191 @@ def check_past_slot():
         })
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
+
+@app.route('/api/export-csv/<date>', methods=['GET'])
+def export_csv(date):
+    """API endpoint to export CSV file for a specific date.
+    Only accessible in admin mode (should be protected by frontend check).
+    """
+    try:
+        # Create CSV filename based on date
+        csv_filename = f"bookings_{date}.csv"
+        csv_filepath = os.path.join('data', csv_filename)
+        
+        # Check if file exists
+        if not os.path.exists(csv_filepath):
+            return jsonify({'success': False, 'message': f'CSV file for {date} does not exist'}), 404
+        
+        # Return file as download
+        return send_file(
+            csv_filepath,
+            mimetype='text/csv',
+            as_attachment=True,
+            download_name=csv_filename
+        )
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)}), 500
+
+@app.route('/api/export-all', methods=['GET'])
+def export_all():
+    """API endpoint to export all CSV files and bookings.json as a ZIP file.
+    Only accessible in admin mode (should be protected by frontend check).
+    """
+    try:
+        data_dir = 'data'
+        
+        # Create a temporary ZIP file in memory
+        zip_buffer = io.BytesIO()
+        
+        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
+            # Add all CSV files from data directory
+            csv_count = 0
+            if os.path.exists(data_dir):
+                for filename in os.listdir(data_dir):
+                    if filename.startswith('bookings_') and filename.endswith('.csv'):
+                        filepath = os.path.join(data_dir, filename)
+                        zip_file.write(filepath, filename)
+                        csv_count += 1
+            
+            # Add bookings.json if it exists
+            bookings_filepath = os.path.join(data_dir, 'bookings.json')
+            if os.path.exists(bookings_filepath):
+                zip_file.write(bookings_filepath, 'bookings.json')
+        
+        # Generate filename with timestamp
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        zip_filename = f'techcafe_export_{timestamp}.zip'
+        
+        # Reset buffer position to beginning
+        zip_buffer.seek(0)
+        
+        # Return ZIP file as download
+        return send_file(
+            zip_buffer,
+            mimetype='application/zip',
+            as_attachment=True,
+            download_name=zip_filename
+        )
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)}), 500
+
+@app.route('/api/import-all', methods=['POST'])
+def import_all():
+    """API endpoint to import a ZIP file and replace all corresponding files.
+    Only accessible in admin mode (should be protected by frontend check).
+    Validates ZIP structure before replacing files.
+    """
+    try:
+        # Check if file was uploaded
+        if 'file' not in request.files:
+            return jsonify({'success': False, 'message': 'No file provided'}), 400
+        
+        file = request.files['file']
+        
+        # Check if file was selected
+        if file.filename == '':
+            return jsonify({'success': False, 'message': 'No file selected'}), 400
+        
+        # Check if file is a ZIP
+        if not file.filename.endswith('.zip'):
+            return jsonify({'success': False, 'message': 'File must be a ZIP file'}), 400
+        
+        # Read ZIP file into memory
+        zip_data = file.read()
+        zip_buffer = io.BytesIO(zip_data)
+        
+        # Validate ZIP structure
+        try:
+            with zipfile.ZipFile(zip_buffer, 'r') as zip_file:
+                file_list = zip_file.namelist()
+                
+                # Check for required files (at least bookings.json or CSV files)
+                has_bookings_json = 'bookings.json' in file_list
+                has_csv_files = any(f.startswith('bookings_') and f.endswith('.csv') for f in file_list)
+                
+                if not has_bookings_json and not has_csv_files:
+                    return jsonify({
+                        'success': False, 
+                        'message': 'ZIP file must contain at least bookings.json or CSV files'
+                    }), 400
+                
+                # Validate CSV file format if present
+                for filename in file_list:
+                    if filename.startswith('bookings_') and filename.endswith('.csv'):
+                        try:
+                            # Read and validate CSV structure
+                            csv_content = zip_file.read(filename).decode('utf-8')
+                            csv_reader = csv.reader(io.StringIO(csv_content))
+                            headers = next(csv_reader, None)
+                            
+                            # Check for required CSV headers
+                            required_headers = ['Event Timestamp', 'Date', 'Time', 'Booking ID', 'Device ID', 'Booked At', 'Status', 'Closure', 'Remark']
+                            if headers and not all(h in headers for h in required_headers):
+                                return jsonify({
+                                    'success': False,
+                                    'message': f'Invalid CSV format in {filename}. Missing required headers.'
+                                }), 400
+                        except Exception as e:
+                            return jsonify({
+                                'success': False,
+                                'message': f'Error validating CSV file {filename}: {str(e)}'
+                            }), 400
+                
+                # Validate bookings.json format if present
+                if has_bookings_json:
+                    try:
+                        json_content = zip_file.read('bookings.json').decode('utf-8')
+                        bookings_data = json.loads(json_content)
+                        
+                        # Check if it has the expected structure
+                        if not isinstance(bookings_data, dict) or 'bookings' not in bookings_data:
+                            return jsonify({
+                                'success': False,
+                                'message': 'Invalid bookings.json format. Expected object with "bookings" array.'
+                            }), 400
+                    except json.JSONDecodeError:
+                        return jsonify({
+                            'success': False,
+                            'message': 'Invalid JSON format in bookings.json'
+                        }), 400
+                    except Exception as e:
+                        return jsonify({
+                            'success': False,
+                            'message': f'Error validating bookings.json: {str(e)}'
+                        }), 400
+                
+                # If validation passes, extract and replace files
+                data_dir = 'data'
+                os.makedirs(data_dir, exist_ok=True)
+                
+                # Extract all files to data directory
+                zip_buffer.seek(0)  # Reset buffer position
+                with zipfile.ZipFile(zip_buffer, 'r') as zip_file:
+                    # Only extract files that belong in data directory (CSV files and bookings.json)
+                    for filename in zip_file.namelist():
+                        if (filename.startswith('bookings_') and filename.endswith('.csv')) or filename == 'bookings.json':
+                            # Secure the filename to prevent directory traversal
+                            safe_filename = secure_filename(os.path.basename(filename))
+                            if safe_filename:
+                                filepath = os.path.join(data_dir, safe_filename)
+                                # Extract file
+                                with zip_file.open(filename) as source:
+                                    with open(filepath, 'wb') as target:
+                                        target.write(source.read())
+                
+                return jsonify({
+                    'success': True,
+                    'message': 'Files imported successfully',
+                    'files_imported': len([f for f in file_list if (f.startswith('bookings_') and f.endswith('.csv')) or f == 'bookings.json'])
+                })
+        
+        except zipfile.BadZipFile:
+            return jsonify({'success': False, 'message': 'Invalid or corrupted ZIP file'}), 400
+        except Exception as e:
+            return jsonify({'success': False, 'message': f'Error processing ZIP file: {str(e)}'}), 500
+            
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)}), 500
 
 @app.route('/api/bookings', methods=['POST'])
 def create_booking():
