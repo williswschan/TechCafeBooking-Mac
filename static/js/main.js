@@ -2312,11 +2312,11 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         slot.style.setProperty('--progress-percent', `${progressPercent}%`);
         
         if (isBooked) {
-            // Booked slot: past portion matches past booked slot exactly (135deg gradient), future portion is darker red
-            // Use approach that ensures past portion is IDENTICAL to past slots:
+            // Booked slot: past portion matches past booked slot exactly (135deg gradient), future portion matches future slots exactly
+            // Use approach that ensures both portions are IDENTICAL to their respective slot types:
             // 1. Pattern overlay (clipped to past portion only) - same as past slots
-            // 2. Base 135deg gradient (full width) - same as past slots, so past portion gets exact same colors
-            // 3. Future gradient overlay (only on future portion) - positioned on right side
+            // 2. Past base 135deg gradient (clipped to past portion only) - same as past slots
+            // 3. Future gradient (only on future portion) - same as future slots
             const futurePortionPercent = 100 - progressPercent;
             slot.style.background = `
                 ${getPastSlotPatternOverlay()},
@@ -2324,16 +2324,16 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                 linear-gradient(135deg, #fca5a5 0%, #f87171 100%)
             `;
             slot.style.backgroundBlendMode = 'normal, normal, normal';
-            // Layer 1 (pattern): only past portion, Layer 2 (base gradient): full width, Layer 3 (future gradient): only future portion
-            slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%, ${futurePortionPercent}% 100%`;
-            slot.style.backgroundPosition = 'left top, 0 0, right top';
+            // Layer 1 (pattern): only past portion, Layer 2 (past base gradient): only past portion, Layer 3 (future gradient): only future portion
+            slot.style.backgroundSize = `${progressPercent}% 100%, ${progressPercent}% 100%, ${futurePortionPercent}% 100%`;
+            slot.style.backgroundPosition = 'left top, left top, right top';
             slot.style.backgroundRepeat = 'no-repeat, no-repeat, no-repeat';
         } else {
-            // Available slot: past portion matches past free slot exactly (135deg gradient), future portion is darker blue
-            // Use approach that ensures past portion is IDENTICAL to past slots:
+            // Available slot: past portion matches past free slot exactly (135deg gradient), future portion matches future slots exactly
+            // Use approach that ensures both portions are IDENTICAL to their respective slot types:
             // 1. Pattern overlay (clipped to past portion only) - same as past slots
-            // 2. Base 135deg gradient (full width) - same as past slots, so past portion gets exact same colors
-            // 3. Future gradient overlay (only on future portion) - positioned on right side
+            // 2. Past base 135deg gradient (clipped to past portion only) - same as past slots
+            // 3. Future gradient (only on future portion) - same as future slots
             const futurePortionPercent = 100 - progressPercent;
             slot.style.background = `
                 ${getPastSlotPatternOverlay()},
@@ -2341,9 +2341,9 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
                 linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)
             `;
             slot.style.backgroundBlendMode = 'normal, normal, normal';
-            // Layer 1 (pattern): only past portion, Layer 2 (base gradient): full width, Layer 3 (future gradient): only future portion
-            slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%, ${futurePortionPercent}% 100%`;
-            slot.style.backgroundPosition = 'left top, 0 0, right top';
+            // Layer 1 (pattern): only past portion, Layer 2 (past base gradient): only past portion, Layer 3 (future gradient): only future portion
+            slot.style.backgroundSize = `${progressPercent}% 100%, ${progressPercent}% 100%, ${futurePortionPercent}% 100%`;
+            slot.style.backgroundPosition = 'left top, left top, right top';
             slot.style.backgroundRepeat = 'no-repeat, no-repeat, no-repeat';
         }
     } else {
