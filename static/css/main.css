@@ -698,47 +698,24 @@ body {
 }
 
 .legend-box.available {
-    background: linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%);
+    background: linear-gradient(135deg, #18abec 0%, #18abec 100%);
     border-color: #0284c7;
 }
 
 .legend-box.booked {
-    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    background: linear-gradient(135deg, #f15151 0%, #f15151 100%);
     border-color: #b91c1c;
 }
 
 .legend-box.time-past {
-    background: 
-        repeating-linear-gradient(
-            45deg,
-            transparent,
-            transparent 8px,
-            rgba(107, 114, 128, 0.2) 8px,
-            rgba(107, 114, 128, 0.2) 10px
-        ),
-        linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%);
-    background-blend-mode: normal;
+    background: linear-gradient(to right, #8cd5f6 0%, #8cd5f6 50%, #f8a9a9 50%, #f8a9a9 100%);
     border-color: #64748b;
     opacity: 1;
-    position: relative; /* Required for dark overlay */
-}
-
-/* Dark overlay for legend to match past slots */
-.legend-box.time-past::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.15); /* 15% dark overlay - matches past slots */
-    pointer-events: none;
-    border-radius: inherit;
-    z-index: 1;
+    position: relative;
 }
 
 .legend-box.my-booking {
-    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    background: linear-gradient(135deg, #f15151 0%, #f15151 100%);
     border: 3px solid #00ff00;
     box-shadow: 0 0 8px rgba(0, 255, 0, 0.6);
     position: relative;
@@ -933,7 +910,7 @@ body {
 
 /* Booked slot styles - matching old version gradient red */
 .time-slot.booked {
-    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    background: linear-gradient(135deg, #f15151 0%, #f15151 100%);
     border-color: #b91c1c;
     cursor: not-allowed;
     position: relative;
@@ -965,10 +942,10 @@ body {
         background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
     }
     80% {
-        background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
+        background: linear-gradient(135deg, #f15151 0%, #f15151 100%);
     }
     100% {
-        background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+        background: linear-gradient(135deg, #f15151 0%, #f15151 100%);
     }
 }
 
@@ -1004,66 +981,28 @@ body {
 /* Booked slots - simple gradient red, no animation */
 
 .time-slot.available {
-    background: linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%);
+    background: linear-gradient(135deg, #18abec 0%, #18abec 100%);
     border-color: #0284c7;
 }
 
 .time-slot.booked {
-    background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+    background: linear-gradient(135deg, #f15151 0%, #f15151 100%);
     border-color: #b91c1c;
     cursor: pointer;
 }
 
 .time-slot.time-past {
-    /* Background color and pattern overlay are set by JavaScript (Option 3: Pattern Overlay) */
+    /* Background color is set by JavaScript */
     border-color: #94a3b8 !important; /* Medium border for past slots */
     color: #1f2937 !important; /* Dark text for contrast on lighter medium background */
-    cursor: not-allowed !important;
     opacity: 1 !important; /* Full opacity to show colors clearly */
-    position: relative; /* Required for pattern overlay and dark overlay */
-}
-
-/* Dark overlay for disabled feel - Option 1: Subtle dark overlay */
-.time-slot.time-past::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.15); /* 15% dark overlay - subtle but effective */
-    pointer-events: none; /* Allow clicks to pass through to slot */
-    border-radius: inherit; /* Match slot border radius */
-    z-index: 1; /* Above background but below text */
-}
-
-/* Ensure text content is above the overlay */
-.time-slot.time-past > div,
-.time-slot.time-current > div {
     position: relative;
-    z-index: 2; /* Above the dark overlay */
 }
 
-/* Current slot - lighter dark overlay on past portion only */
+/* Current slot */
 .time-slot.time-current {
-    position: relative; /* Required for dark overlay */
+    position: relative;
     cursor: pointer !important; /* Allow booking - pointer cursor */
-}
-
-.time-slot.time-current::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--progress-percent, 0%);
-    height: 100%;
-    background: rgba(0, 0, 0, 0.15); /* 15% dark overlay - same as past slots to match color exactly */
-    pointer-events: none; /* Allow clicks to pass through to slot */
-    border-top-left-radius: 12px; /* Match slot border radius on left side */
-    border-bottom-left-radius: 12px;
-    border-top-right-radius: 0; /* No rounding on right edge */
-    border-bottom-right-radius: 0;
-    z-index: 1; /* Above background but below text */
 }
 
 /* Current slots can still be hovered and clicked */
@@ -1074,24 +1013,11 @@ body {
 }
 
 .time-slot.time-past.booked {
-    /* Background color and pattern overlay are set by JavaScript (Option 3: Pattern Overlay) */
+    /* Background color is set by JavaScript */
     border-color: #ef4444 !important; /* Medium red border */
     color: #1f2937 !important; /* Dark text for readability on medium red */
     opacity: 1 !important; /* Full opacity */
-    cursor: not-allowed !important; /* Disabled cursor by default */
-    position: relative; /* Required for pattern overlay and dark overlay */
-}
-
-.time-slot.time-past:hover {
-    transform: none !important;
-    box-shadow: none !important;
-    border-color: inherit !important; /* Keep original border color */
-}
-
-.time-slot.time-past.booked:hover {
-    border-color: inherit !important; /* Keep original border color */
-    transform: none !important;
-    box-shadow: none !important;
+    position: relative;
 }
 
 .time-text {

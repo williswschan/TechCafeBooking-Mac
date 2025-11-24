@@ -755,7 +755,7 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
                 <div style="font-size: 0.85rem; font-weight: bold; color: #1f2937;">
                     ${slotTime}
                 </div>
-                <div style="color: #dc2626; margin-top: 2px; font-weight: bold;">
+                <div style="color: #9f1d35; margin-top: 2px; font-weight: bold;">
                     ${displayName}
                 </div>
             `;
@@ -765,7 +765,7 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
                 <div style="font-size: 0.9rem; font-weight: 600; color: #1f2937;">
                     ${slotTime}
                 </div>
-                <div style="color: #dc2626; margin-top: 2px; font-weight: bold;">
+                <div style="color: #9f1d35; margin-top: 2px; font-weight: bold;">
                     Booked
                 </div>
             `;
@@ -2422,10 +2422,10 @@ function setPastSlotTextColor(slot) {
 function applyPastSlotStyling(slot, isBooked) {
     slot.classList.add('time-past');
     const baseGradient = isBooked 
-        ? 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)'
-        : 'linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%)';
-    slot.style.background = `${getPastSlotPatternOverlay()},\n${baseGradient}`;
-    slot.style.backgroundBlendMode = 'normal';
+        ? 'linear-gradient(135deg, #f8a9a9 0%, #f8a9a9 100%)'
+        : 'linear-gradient(135deg, #8cd5f6 0%, #8cd5f6 100%)';
+    slot.style.background = baseGradient;
+    slot.style.backgroundBlendMode = '';
     setPastSlotTextColor(slot);
 }
 
@@ -2494,9 +2494,6 @@ async function checkAndUpdatePastSlot(slot, selectedDateISO) {
                         Booked
                     </div>
                 `;
-            } else {
-                // Update existing text to grey for past slots
-                setPastSlotTextColor(slot);
             }
             
             // Apply past slot styling
@@ -2561,7 +2558,7 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         if (isBooked) {
             const bookedText = slot.querySelector('div:last-child');
             if (bookedText) {
-                bookedText.style.color = '#dc2626'; // Red
+                bookedText.style.color = '#9f1d35'; // Dark red
             }
         }
         // Current slot - gradient based on progress with pattern overlay on past portion
@@ -2574,37 +2571,33 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         if (isBooked) {
             // Booked slot: past portion matches past booked slot exactly (135deg gradient), future portion matches future slots exactly
             // Use approach that ensures both portions are IDENTICAL to their respective slot types:
-            // 1. Pattern overlay (clipped to past portion only) - same as past slots
-            // 2. Past base 135deg gradient (clipped to past portion only) - same as past slots
-            // 3. Future gradient (only on future portion) - same as future slots
+            // 1. Past base 135deg gradient (clipped to past portion only) - same as past slots
+            // 2. Future gradient (only on future portion) - same as future slots
             const futurePortionPercent = 100 - progressPercent;
             slot.style.background = `
-                ${getPastSlotPatternOverlay()},
-                linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%),
-                linear-gradient(135deg, #fca5a5 0%, #f87171 100%)
+                linear-gradient(135deg, #f8a9a9 0%, #f8a9a9 100%),
+                linear-gradient(135deg, #f15151 0%, #f15151 100%)
             `;
-            slot.style.backgroundBlendMode = 'normal, normal, normal';
-            // Layer 1 (pattern): only past portion, Layer 2 (past base gradient): only past portion, Layer 3 (future gradient): only future portion
-            slot.style.backgroundSize = `${progressPercent}% 100%, ${progressPercent}% 100%, ${futurePortionPercent}% 100%`;
-            slot.style.backgroundPosition = 'left top, left top, right top';
-            slot.style.backgroundRepeat = 'no-repeat, no-repeat, no-repeat';
+            slot.style.backgroundBlendMode = 'normal, normal';
+            // Layer 1 (past base gradient): only past portion, Layer 2 (future gradient): only future portion
+            slot.style.backgroundSize = `${progressPercent}% 100%, ${futurePortionPercent}% 100%`;
+            slot.style.backgroundPosition = 'left top, right top';
+            slot.style.backgroundRepeat = 'no-repeat, no-repeat';
         } else {
             // Available slot: past portion matches past free slot exactly (135deg gradient), future portion matches future slots exactly
             // Use approach that ensures both portions are IDENTICAL to their respective slot types:
-            // 1. Pattern overlay (clipped to past portion only) - same as past slots
-            // 2. Past base 135deg gradient (clipped to past portion only) - same as past slots
-            // 3. Future gradient (only on future portion) - same as future slots
+            // 1. Past base 135deg gradient (clipped to past portion only) - same as past slots
+            // 2. Future gradient (only on future portion) - same as future slots
             const futurePortionPercent = 100 - progressPercent;
             slot.style.background = `
-                ${getPastSlotPatternOverlay()},
-                linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%),
-                linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)
+                linear-gradient(135deg, #8cd5f6 0%, #8cd5f6 100%),
+                linear-gradient(135deg, #18abec 0%, #18abec 100%)
             `;
-            slot.style.backgroundBlendMode = 'normal, normal, normal';
-            // Layer 1 (pattern): only past portion, Layer 2 (past base gradient): only past portion, Layer 3 (future gradient): only future portion
-            slot.style.backgroundSize = `${progressPercent}% 100%, ${progressPercent}% 100%, ${futurePortionPercent}% 100%`;
-            slot.style.backgroundPosition = 'left top, left top, right top';
-            slot.style.backgroundRepeat = 'no-repeat, no-repeat, no-repeat';
+            slot.style.backgroundBlendMode = 'normal, normal';
+            // Layer 1 (past base gradient): only past portion, Layer 2 (future gradient): only future portion
+            slot.style.backgroundSize = `${progressPercent}% 100%, ${futurePortionPercent}% 100%`;
+            slot.style.backgroundPosition = 'left top, right top';
+            slot.style.backgroundRepeat = 'no-repeat, no-repeat';
         }
     } else {
         // Future slot - remove time-past and time-current classes if present
@@ -2618,15 +2611,15 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         // Future slot - normal background (darker colors)
         if (isBooked) {
             // Future booked slots: darker red gradient
-            slot.style.background = 'linear-gradient(135deg, #fca5a5 0%, #f87171 100%)';
+            slot.style.background = 'linear-gradient(135deg, #f15151 0%, #f15151 100%)';
             // Ensure "Booked" text color is red for future booked slots
             const bookedText = slot.querySelector('div:last-child');
             if (bookedText) {
-                bookedText.style.color = '#dc2626'; // Red
+                bookedText.style.color = '#9f1d35'; // Dark red
             }
         } else {
             // Future free slots: darker blue gradient
-            slot.style.background = 'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)';
+            slot.style.background = 'linear-gradient(135deg, #18abec 0%, #18abec 100%)';
         }
     }
 }
@@ -2693,26 +2686,30 @@ async function updateTimeVisualization() {
                     if (selectedDateISO < currentServerDate) {
                         // For past dates, all slots are past, so check CSV for all of them
                         checkAndUpdatePastSlot(slot, selectedDateISO);
-                    }
-                    
-                    // Remove time-past and time-current classes and reset background properties
-                    slot.classList.remove('time-past');
-                    slot.classList.remove('time-current');
-                    slot.style.backgroundBlendMode = '';
-                    slot.style.backgroundSize = '';
-                    slot.style.backgroundPosition = '';
-                    slot.style.backgroundRepeat = '';
-                    
-                    // Set all slots to future colors (darker) - will be overridden if CSV check marks as booked
-                    const isBooked = slot.classList.contains('booked');
-                    if (isBooked) {
-                        slot.style.background = 'linear-gradient(135deg, #fca5a5 0%, #f87171 100%)';
+                        
+                        // Mark as past and apply past slot styling with grey text
+                        const isBooked = slot.classList.contains('booked');
+                        applyPastSlotStyling(slot, isBooked);
+                    } else {
+                        // Future date - remove time-past and time-current classes and reset background properties
+                        slot.classList.remove('time-past');
+                        slot.classList.remove('time-current');
+                        slot.style.backgroundBlendMode = '';
+                        slot.style.backgroundSize = '';
+                        slot.style.backgroundPosition = '';
+                        slot.style.backgroundRepeat = '';
+                        
+                        // Set all slots to future colors (darker) - will be overridden if CSV check marks as booked
+                        const isBooked = slot.classList.contains('booked');
+                        if (isBooked) {
+                        slot.style.background = 'linear-gradient(135deg, #f15151 0%, #f15151 100%)';
                         const bookedText = slot.querySelector('div:last-child');
                         if (bookedText) {
-                            bookedText.style.color = '#dc2626'; // Red
+                            bookedText.style.color = '#9f1d35'; // Dark red
                         }
-                    } else {
-                        slot.style.background = 'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)';
+                        } else {
+                            slot.style.background = 'linear-gradient(135deg, #18abec 0%, #18abec 100%)';
+                        }
                     }
                 });
                 return;
