@@ -263,11 +263,33 @@ function initializeWebSocket() {
         socket.on('booking_created', function(data) {
             console.log('📅 New booking received:', data);
             updateSlotAsBooked(data.slot_date, data.slot_time, data.booking, true);
+            // Re-check past slot status for dot indicator (if slot is past and admin mode is on)
+            recheckPastSlotIfNeeded(data.slot_date, data.slot_time);
         });
         
         socket.on('booking_deleted', function(data) {
             console.log('🗑️ Booking deleted:', data);
+            // Get slot info before updating (need to find by booking_id)
+            const slotElement = document.querySelector(`[data-booking-id="${data.booking_id}"]`);
+            let slotDate = null;
+            let slotTime = null;
+            
+            if (slotElement) {
+                // Try to get date from the slot's parent date section
+                const dateSection = slotElement.closest('.date-section');
+                if (dateSection) {
+                    const selectedDate = getSelectedDate();
+                    slotDate = convertDateToISOFormat(selectedDate);
+                }
+                slotTime = slotElement.dataset.time;
+            }
+            
             updateSlotAsAvailable(data.booking_id);
+            
+            // Re-check past slot status for dot indicator (if slot is past and admin mode is on)
+            if (slotDate && slotTime) {
+                recheckPastSlotIfNeeded(slotDate, slotTime);
+            }
         });
         
         socket.on('bookings_updated', function(data) {
@@ -2147,7 +2169,37 @@ function applyPastSlotStyling(slot, isBooked) {
     setPastSlotTextColor(slot);
 }
 
-// Check past slot status from CSV and update display (both "Booked" and dot indicator)
+// Helper function to re-check past slot status after booking changes
+async function recheckPastSlotIfNeeded(slotDate, slotTime) {
+    // Get currently selected date to match slots
+    const selectedDate = getSelectedDate();
+    const selectedDateISO = convertDateToISOFormat(selectedDate);
+    
+    // Only check if the booking date matches the currently selected date
+    if (slotDate !== selectedDateISO) {
+        return;
+    }
+    
+    // Find the slot element
+    const slotElement = document.querySelector(`[data-time="${slotTime}"]`);
+    if (!slotElement) {
+        return;
+    }
+    
+    // Parse slot time
+    const [hours, minutes] = slotTime.split(':').map(Number);
+    const slotTimeMinutes = hours * 60 + minutes;
+    const slotEndTime = slotTimeMinutes + 15; // 15-minute slots
+    
+    // Only re-check if slot is past and admin mode is enabled
+    if (currentServerTime >= slotEndTime && adminMode) {
+        // Reset the check flag to force re-check
+        slotElement.dataset.pastSlotChecked = 'false';
+        // Re-check the slot
+        await checkAndUpdatePastSlot(slotElement, selectedDateISO);
+    }
+}
+
 async function checkAndUpdatePastSlot(slot, selectedDateISO) {
     // Skip if already checked
     if (slot.dataset.pastSlotChecked === 'true') {
