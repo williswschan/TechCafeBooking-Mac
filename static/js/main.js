@@ -2313,47 +2313,35 @@ function updateSlotTimeVisualization(slot, currentServerTime) {
         
         if (isBooked) {
             // Booked slot: past portion matches past booked slot exactly (135deg gradient), future portion is darker red
-            // Use approach that ensures past portion is identical to past slots:
-            // 1. Pattern overlay (masked to past portion only) - same as past slots (top layer)
-            // 2. Base 135deg gradient matching past slots (full slot) - same as past slots (middle layer)
-            // 3. Future colors overlay (only on future portion, positioned and sized to not affect past portion) - bottom layer
+            // Use approach that ensures past portion is IDENTICAL to past slots:
+            // 1. Pattern overlay (clipped to past portion only) - same as past slots
+            // 2. Base 135deg gradient (full width) - same as past slots, so past portion gets exact same colors
+            // 3. Future gradient overlay (only on future portion) - positioned on right side
             const futurePortionPercent = 100 - progressPercent;
             slot.style.background = `
-                repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 8px,
-                    rgba(107, 114, 128, 0.2) 8px,
-                    rgba(107, 114, 128, 0.2) 10px
-                ),
+                ${getPastSlotPatternOverlay()},
                 linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%),
-                linear-gradient(to right, #fca5a5 0%, #f87171 100%)
+                linear-gradient(135deg, #fca5a5 0%, #f87171 100%)
             `;
             slot.style.backgroundBlendMode = 'normal, normal, normal';
-            // Layer 1 (pattern): only past portion, Layer 2 (base gradient): full, Layer 3 (future overlay): only future portion
+            // Layer 1 (pattern): only past portion, Layer 2 (base gradient): full width, Layer 3 (future gradient): only future portion
             slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%, ${futurePortionPercent}% 100%`;
             slot.style.backgroundPosition = 'left top, 0 0, right top';
             slot.style.backgroundRepeat = 'no-repeat, no-repeat, no-repeat';
         } else {
             // Available slot: past portion matches past free slot exactly (135deg gradient), future portion is darker blue
-            // Use approach that ensures past portion is identical to past slots:
-            // 1. Pattern overlay (masked to past portion only) - same as past slots (top layer)
-            // 2. Base 135deg gradient matching past slots (full slot) - same as past slots (middle layer)
-            // 3. Future colors overlay (only on future portion, positioned and sized to not affect past portion) - bottom layer
+            // Use approach that ensures past portion is IDENTICAL to past slots:
+            // 1. Pattern overlay (clipped to past portion only) - same as past slots
+            // 2. Base 135deg gradient (full width) - same as past slots, so past portion gets exact same colors
+            // 3. Future gradient overlay (only on future portion) - positioned on right side
             const futurePortionPercent = 100 - progressPercent;
             slot.style.background = `
-                repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 8px,
-                    rgba(107, 114, 128, 0.2) 8px,
-                    rgba(107, 114, 128, 0.2) 10px
-                ),
+                ${getPastSlotPatternOverlay()},
                 linear-gradient(135deg, #e0f7ff 0%, #bae6fd 100%),
-                linear-gradient(to right, #bae6fd 0%, #7dd3fc 100%)
+                linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)
             `;
             slot.style.backgroundBlendMode = 'normal, normal, normal';
-            // Layer 1 (pattern): only past portion, Layer 2 (base gradient): full, Layer 3 (future overlay): only future portion
+            // Layer 1 (pattern): only past portion, Layer 2 (base gradient): full width, Layer 3 (future gradient): only future portion
             slot.style.backgroundSize = `${progressPercent}% 100%, 100% 100%, ${futurePortionPercent}% 100%`;
             slot.style.backgroundPosition = 'left top, 0 0, right top';
             slot.style.backgroundRepeat = 'no-repeat, no-repeat, no-repeat';

@@ -1057,7 +1057,7 @@ body {
     left: 0;
     width: var(--progress-percent, 0%);
     height: 100%;
-    background: rgba(0, 0, 0, 0.04); /* 4% dark overlay - much lighter than past slots (15%) to distinguish current slot */
+    background: rgba(0, 0, 0, 0.15); /* 15% dark overlay - same as past slots to match color exactly */
     pointer-events: none; /* Allow clicks to pass through to slot */
     border-top-left-radius: 12px; /* Match slot border radius on left side */
     border-bottom-left-radius: 12px;
