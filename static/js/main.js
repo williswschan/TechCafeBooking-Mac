@@ -2092,17 +2092,41 @@ async function submitCompletion(event) {
         if (result.success) {
             console.log('✅ Booking completed successfully:', bookingId);
             
+            // Store slot info before deletion (WebSocket will update the slot)
+            const slotTime = window.currentCancelBookingTime;
+            const slotDate = window.currentCancelBookingDate;
+            
             // Close completion details modal
             closeCompletionDetailsModal();
             
-            // Reset pastSlotChecked flag for the completed slot and re-check it
-            const slotElement = document.querySelector(`[data-booking-id="${bookingId}"]`);
-            if (slotElement) {
-                delete slotElement.dataset.pastSlotChecked;
+            // Wait for WebSocket update to process, then re-check CSV
+            // The backend has already written "Completed" to CSV, but the slot
+            // might have been updated to "available" by the WebSocket handler
+            setTimeout(async () => {
+                if (!slotTime) {
+                    console.warn('⚠️ Slot time not stored, cannot re-check');
+                    return;
+                }
+                
+                // Find slot by time (not booking-id, since booking is deleted)
                 const selectedDate = getSelectedDate();
                 const selectedDateISO = convertDateToISOFormat(selectedDate);
-                checkAndUpdatePastSlot(slotElement, selectedDateISO);
-            }
+                
+                // Use stored date if it matches the selected date, otherwise use selected date
+                // (The slot should be visible on the currently selected date)
+                const checkDate = (slotDate && slotDate === selectedDateISO) ? slotDate : selectedDateISO;
+                
+                const slotElement = document.querySelector(`[data-time="${slotTime}"]`);
+                if (slotElement) {
+                    // Force re-check by resetting the flag
+                    delete slotElement.dataset.pastSlotChecked;
+                    // Re-check from CSV (should now show "Booked" with Completed status)
+                    await checkAndUpdatePastSlot(slotElement, checkDate);
+                    console.log('✅ Re-checked slot from CSV after completion:', slotTime, 'on', checkDate);
+                } else {
+                    console.warn('⚠️ Slot element not found for time:', slotTime, 'on date:', checkDate);
+                }
+            }, 300); // Wait 300ms for WebSocket update to process
             
             // The WebSocket will update the UI automatically
         } else {
