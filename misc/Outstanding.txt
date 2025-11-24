@@ -1,2 +1,5 @@
-1) Need to housekeep the bookings.json (Done)
+1) Need to housekeep the bookings.json - (Done)
 2) 7a40841 is the last backup before changing to use anonymous booking
+3) When closing the booked timeslot, other timeslot cannot reflect the actual status. (Done) fixed.
+4) It seems a little bit pause when entering to admin mode (after key in password) - (Done) Seems problem is gone
+5) the last perfect version is 143aa60

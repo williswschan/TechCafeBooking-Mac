@@ -336,6 +336,20 @@ async function loadExistingBookings() {
                     updateSlotAsBooked(booking.slot_date, booking.slot_time, booking);
                 }
             });
+            
+            // After loading bookings, re-check all past slots to ensure red dots are correct
+            // This is important because updateSlotAsBooked may have reset innerHTML, removing red dots
+            if (adminMode) {
+                const selectedDate = getSelectedDate();
+                const selectedDateISO = convertDateToISOFormat(selectedDate);
+                const slots = document.querySelectorAll('.time-slot.time-past');
+                slots.forEach(slot => {
+                    // Reset the flag so it will be re-checked
+                    delete slot.dataset.pastSlotChecked;
+                    // Re-check from CSV
+                    checkAndUpdatePastSlot(slot, selectedDateISO);
+                });
+            }
         }
         
     } catch (error) {
@@ -729,6 +743,9 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
         slotElement.dataset.kioskBook = booking.kiosk_book || 'False';
         slotElement.dataset.bookingName = booking.display_name || ''; // Store booking name
         
+        // Preserve red dot indicator if it exists (will be updated by checkAndUpdatePastSlot if needed)
+        const existingIndicator = slotElement.querySelector('.completed-indicator');
+        
         // Update slot content based on admin mode
         if (adminMode) {
             // In admin mode: show booking name (or "Booked" if empty)
@@ -754,6 +771,11 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
             `;
         }
         
+        // Re-add the indicator if it existed (will be updated by checkAndUpdatePastSlot if needed)
+        if (existingIndicator) {
+            slotElement.appendChild(existingIndicator);
+        }
+        
         // Add smart touch handler for cancellation check
         addSmartTouchHandler(slotElement, function() {
             handleBookedSlotClick(this, booking);
@@ -774,12 +796,26 @@ function updateSlotAsBooked(slotDate, slotTime, booking, isJustBooked = false) {
 function updateSlotAsAvailable(bookingId) {
     // Find the specific slot that matches the booking ID
     const bookedSlots = document.querySelectorAll('.time-slot.booked');
+    let updatedSlot = null;
+    let updatedSlotTime = null;
+    let updatedSlotDate = null;
+    
     bookedSlots.forEach(slot => {
         // Check if this slot matches the deleted booking ID
         if (slot.dataset.bookingId === bookingId) {
+            updatedSlot = slot;
+            updatedSlotTime = slot.dataset.time;
+            
+            // Get the date for this slot (from selected date or stored date)
+            const selectedDate = getSelectedDate();
+            updatedSlotDate = convertDateToISOFormat(selectedDate);
+            
             // Remove booked classes
             slot.classList.remove('booked', 'my-device');
             slot.classList.add('available');
+            
+            // Preserve the red dot indicator if it exists (it will be updated by checkAndUpdatePastSlot)
+            const existingIndicator = slot.querySelector('.completed-indicator');
             
             // Restore original slot content
             const timeText = slot.dataset.time;
@@ -789,10 +825,19 @@ function updateSlotAsAvailable(bookingId) {
                 </div>
             `;
             
+            // Re-add the indicator if it existed (temporary, will be updated by checkAndUpdatePastSlot)
+            if (existingIndicator) {
+                slot.appendChild(existingIndicator);
+            }
+            
             // Remove booking data attributes
             delete slot.dataset.bookingId;
             delete slot.dataset.bookingDeviceId;
             delete slot.dataset.kioskBook;
+            
+            // Reset pastSlotChecked flag so the slot will be re-checked from CSV
+            // This ensures the red dot is correctly shown/hidden based on CSV status
+            delete slot.dataset.pastSlotChecked;
             
             // Restore smart touch handler
             addSmartTouchHandler(slot, function() {
@@ -812,6 +857,16 @@ function updateSlotAsAvailable(bookingId) {
     
     // Update timeline visualization to show the gradient for current slot if applicable
     updateTimeVisualization();
+    
+    // Re-check the specific slot from CSV after a short delay to ensure CSV is updated
+    // This will correctly show/hide the red dot based on the slot's actual status in CSV
+    if (updatedSlot && updatedSlotTime && updatedSlotDate) {
+        setTimeout(async () => {
+            // Re-check the slot from CSV (will update red dot indicator correctly)
+            await checkAndUpdatePastSlot(updatedSlot, updatedSlotDate);
+            console.log('✅ Re-checked slot from CSV after booking deletion:', updatedSlotTime);
+        }, 300); // Wait 300ms for backend to update CSV
+    }
 }
 
 // Handle click on booked slot - check if cancellation is allowed
