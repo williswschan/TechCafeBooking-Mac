@@ -373,9 +373,451 @@ def export_csv(date):
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 
+def generate_booking_report_html():
+    """Generate HTML booking statistics report with real data"""
+    try:
+        data_dir = 'data'
+        now = datetime.now()
+        current_date = now.strftime('%Y-%m-%d')
+        report_date = now.strftime('%B %d, %Y')
+        
+        # Initialize statistics
+        total_bookings = 0
+        completed_count = 0
+        cancelled_count = 0
+        active_today = 0
+        time_slot_counts = {}
+        daily_counts = {}
+        recent_activities = []
+        
+        # Time slots to track
+        time_slots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00']
+        for slot in time_slots:
+            time_slot_counts[slot] = 0
+        
+        # Read all CSV files
+        if os.path.exists(data_dir):
+            for filename in os.listdir(data_dir):
+                if filename.startswith('bookings_') and filename.endswith('.csv'):
+                    csv_filepath = os.path.join(data_dir, filename)
+                    try:
+                        with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
+                            reader = csv.DictReader(csvfile)
+                            for row in reader:
+                                total_bookings += 1
+                                status = row.get('Status', '').strip()
+                                slot_date = row.get('Date', '').strip()
+                                slot_time = row.get('Time', '').strip()
+                                
+                                # Count by status
+                                if status.lower() == 'completed':
+                                    completed_count += 1
+                                elif status.lower() == 'cancelled':
+                                    cancelled_count += 1
+                                
+                                # Count by time slot (all bookings)
+                                # Group times by hour slot (e.g., "10:15" -> "10:00", "14:30" -> "14:00")
+                                if slot_time:
+                                    try:
+                                        hour = int(slot_time.split(':')[0])
+                                        hour_slot = f"{hour:02d}:00"
+                                        if hour_slot in time_slot_counts:
+                                            time_slot_counts[hour_slot] += 1
+                                    except (ValueError, IndexError):
+                                        pass
+                                
+                                # Count by date
+                                if slot_date:
+                                    if slot_date not in daily_counts:
+                                        daily_counts[slot_date] = 0
+                                    daily_counts[slot_date] += 1
+                                
+                                # Collect recent activities (last 20)
+                                if len(recent_activities) < 20:
+                                    recent_activities.append({
+                                        'date': slot_date,
+                                        'time': slot_time,
+                                        'booking_id': row.get('Booking ID', '').strip(),
+                                        'status': status,
+                                        'closure': row.get('Closure', '').strip(),
+                                        'booked_at': row.get('Booked At', '').strip()
+                                    })
+                    except Exception as e:
+                        print(f"Error reading CSV file {filename}: {e}")
+        
+        # Get active bookings for today
+        bookings_data = load_bookings()
+        for booking in bookings_data.get('bookings', []):
+            if booking.get('slot_date') == current_date:
+                active_today += 1
+        
+        # Calculate completion rate
+        completion_rate = 0
+        if total_bookings > 0:
+            completion_rate = round((completed_count / total_bookings) * 100)
+        
+        # Get last 7 days for daily chart
+        last_7_days = []
+        for i in range(6, -1, -1):
+            date = (now - timedelta(days=i)).strftime('%Y-%m-%d')
+            date_label = (now - timedelta(days=i)).strftime('%b %d')
+            count = daily_counts.get(date, 0)
+            last_7_days.append({'date': date, 'label': date_label, 'count': count})
+        
+        # Find max values for chart scaling
+        max_time_slot = max(time_slot_counts.values()) if time_slot_counts.values() else 1
+        max_daily = max([d['count'] for d in last_7_days]) if last_7_days else 1
+        
+        # Sort recent activities by date/time (newest first)
+        recent_activities.sort(key=lambda x: (x['date'], x['time']), reverse=True)
+        recent_activities = recent_activities[:10]  # Keep only 10 most recent
+        
+        # Generate HTML
+        html_template = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Café Booking Statistics - Modern Dashboard</title>
+    <style>
+        * {{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }}
+
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }}
+
+        .container {{
+            max-width: 1400px;
+            margin: 0 auto;
+        }}
+
+        .header {{
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }}
+
+        .header h1 {{
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }}
+
+        .header .subtitle {{
+            color: #666;
+            font-size: 1.1em;
+        }}
+
+        .stats-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }}
+
+        .stat-card {{
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }}
+
+        .stat-card:hover {{
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }}
+
+        .stat-card .icon {{
+            font-size: 3em;
+            margin-bottom: 15px;
+        }}
+
+        .stat-card .value {{
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }}
+
+        .stat-card .label {{
+            color: #666;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }}
+
+        .chart-section {{
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }}
+
+        .chart-section h2 {{
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }}
+
+        .chart-container {{
+            height: 300px;
+            position: relative;
+            margin-top: 20px;
+        }}
+
+        .bar-chart {{
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            padding: 20px 0;
+        }}
+
+        .bar {{
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            width: 60px;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }}
+
+        .bar:hover {{
+            opacity: 0.8;
+            transform: scaleY(1.05);
+        }}
+
+        .bar-label {{
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9em;
+            color: #666;
+            white-space: nowrap;
+        }}
+
+        .bar-value {{
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #667eea;
+        }}
+
+        .table-section {{
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }}
+
+        .table-section h2 {{
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }}
+
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+        }}
+
+        th {{
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }}
+
+        td {{
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }}
+
+        tr:hover {{
+            background: #f8f9ff;
+        }}
+
+        .badge {{
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }}
+
+        .badge-booked {{
+            background: #e3f2fd;
+            color: #1976d2;
+        }}
+
+        .badge-completed {{
+            background: #e8f5e9;
+            color: #388e3c;
+        }}
+
+        .badge-cancelled {{
+            background: #ffebee;
+            color: #d32f2f;
+        }}
+
+        .footer {{
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Tech Café Booking Statistics</h1>
+            <div class="subtitle">Report Generated: {report_date}</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">📅</div>
+                <div class="value">{total_bookings}</div>
+                <div class="label">Total Bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <div class="value">{completed_count}</div>
+                <div class="label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">⏰</div>
+                <div class="value">{active_today}</div>
+                <div class="label">Active Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📈</div>
+                <div class="value">{completion_rate}%</div>
+                <div class="label">Completion Rate</div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>📊 Bookings by Time Slot</h2>
+            <div class="chart-container">
+                <div class="bar-chart">
+"""
+        
+        # Add time slot bars
+        for slot in time_slots:
+            count = time_slot_counts.get(slot, 0)
+            height_percent = (count / max_time_slot * 90) if max_time_slot > 0 else 0
+            html_template += f"""
+                    <div class="bar" style="height: {height_percent}%;">
+                        <span class="bar-value">{count}</span>
+                        <span class="bar-label">{slot}</span>
+                    </div>
+"""
+        
+        html_template += """
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>📅 Bookings by Date (Last 7 Days)</h2>
+            <div class="chart-container">
+                <div class="bar-chart">
+"""
+        
+        # Add daily bars
+        for day in last_7_days:
+            height_percent = (day['count'] / max_daily * 90) if max_daily > 0 else 0
+            html_template += f"""
+                    <div class="bar" style="height: {height_percent}%;">
+                        <span class="bar-value">{day['count']}</span>
+                        <span class="bar-label">{day['label']}</span>
+                    </div>
+"""
+        
+        html_template += """
+                </div>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h2>📋 Recent Booking Activity</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Booking ID</th>
+                        <th>Status</th>
+                        <th>Closure</th>
+                        <th>Booked At</th>
+                    </tr>
+                </thead>
+                <tbody>
+"""
+        
+        # Add recent activities
+        if recent_activities:
+            for activity in recent_activities:
+                status_lower = activity['status'].lower()
+                badge_class = 'badge-booked' if status_lower == 'booked' else ('badge-completed' if status_lower == 'completed' else 'badge-cancelled')
+                closure = activity['closure'] if activity['closure'] else '-'
+                html_template += f"""
+                    <tr>
+                        <td>{activity['date']}</td>
+                        <td>{activity['time']}</td>
+                        <td>{activity['booking_id']}</td>
+                        <td><span class="badge {badge_class}">{activity['status']}</span></td>
+                        <td>{closure}</td>
+                        <td>{activity['booked_at']}</td>
+                    </tr>
+"""
+        else:
+            html_template += """
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #999;">No recent activity</td>
+                    </tr>
+"""
+        
+        html_template += """
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>Tech Café Booking Portal - Statistics Report</p>
+        </div>
+    </div>
+</body>
+</html>
+"""
+        
+        return html_template
+    except Exception as e:
+        print(f"Error generating booking report: {e}")
+        return f"<html><body><h1>Error generating report: {str(e)}</h1></body></html>"
+
 @app.route('/api/export-all', methods=['GET'])
 def export_all():
-    """API endpoint to export all CSV files and bookings.json as a ZIP file.
+    """API endpoint to export all CSV files, bookings.json, and booking report as a ZIP file.
     Only accessible in admin mode (should be protected by frontend check).
     """
     try:
@@ -398,6 +840,10 @@ def export_all():
             bookings_filepath = os.path.join(data_dir, 'bookings.json')
             if os.path.exists(bookings_filepath):
                 zip_file.write(bookings_filepath, 'bookings.json')
+            
+            # Generate and add booking report HTML
+            report_html = generate_booking_report_html()
+            zip_file.writestr('booking_statistics_report.html', report_html.encode('utf-8'))
         
         # Generate filename with timestamp
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
@@ -508,8 +954,14 @@ def import_all():
                 # Extract all files to data directory
                 zip_buffer.seek(0)  # Reset buffer position
                 with zipfile.ZipFile(zip_buffer, 'r') as zip_file:
-                    # Only extract files that belong in data directory (CSV files and bookings.json)
+                    # Only extract CSV and JSON files. Ignore HTML files (like booking_statistics_report.html)
+                    # as they are generated reports and should not be imported/restored.
                     for filename in zip_file.namelist():
+                        # Skip HTML files
+                        if filename.endswith('.html'):
+                            continue
+                        
+                        # Only extract CSV files and bookings.json
                         if (filename.startswith('bookings_') and filename.endswith('.csv')) or filename == 'bookings.json':
                             # Secure the filename to prevent directory traversal
                             safe_filename = secure_filename(os.path.basename(filename))

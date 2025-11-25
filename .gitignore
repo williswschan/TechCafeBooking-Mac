@@ -37,11 +37,7 @@ ENV/
 *.log
 
 # Misc Directory - Configuration and Documentation
-misc/azure-container-template.json
-misc/DEPLOY_TO_AZURE.md
-misc/CONVERSATION_SUMMARY.md
-misc/*.json
-misc/*.md
+misc/
 
 # Docker
 Dockerfile
