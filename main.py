@@ -3,6 +3,7 @@ from flask_socketio import SocketIO, emit, join_room, leave_room
 import os
 import json
 import csv
+import math
 from datetime import datetime, timedelta
 import threading
 import time
@@ -389,6 +390,7 @@ def generate_booking_report_html():
         time_slot_counts = {}
         daily_counts = {}
         recent_activities = []
+        closure_category_counts_7days = {}  # Track closure categories for last 7 days
         
         # Time slots to track
         time_slots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00']
@@ -458,11 +460,36 @@ def generate_booking_report_html():
         
         # Get last 7 days for daily chart
         last_7_days = []
+        last_7_days_dates = []
         for i in range(6, -1, -1):
             date = (now - timedelta(days=i)).strftime('%Y-%m-%d')
             date_label = (now - timedelta(days=i)).strftime('%b %d')
             count = daily_counts.get(date, 0)
             last_7_days.append({'date': date, 'label': date_label, 'count': count})
+            last_7_days_dates.append(date)
+        
+        # Count closure categories for last 7 days only
+        if os.path.exists(data_dir):
+            for filename in os.listdir(data_dir):
+                if filename.startswith('bookings_') and filename.endswith('.csv'):
+                    csv_filepath = os.path.join(data_dir, filename)
+                    try:
+                        with open(csv_filepath, 'r', encoding='utf-8') as csvfile:
+                            reader = csv.DictReader(csvfile)
+                            for row in reader:
+                                slot_date = row.get('Date', '').strip()
+                                status = row.get('Status', '').strip()
+                                closure = row.get('Closure', '').strip()
+                                
+                                # Only count completed bookings with closure from last 7 days
+                                if (slot_date in last_7_days_dates and 
+                                    status.lower() == 'completed' and 
+                                    closure):
+                                    if closure not in closure_category_counts_7days:
+                                        closure_category_counts_7days[closure] = 0
+                                    closure_category_counts_7days[closure] += 1
+                    except Exception as e:
+                        print(f"Error reading CSV file {filename} for closure categories: {e}")
         
         # Find max values for chart scaling
         max_time_slot = max(time_slot_counts.values()) if time_slot_counts.values() else 1
@@ -488,7 +515,7 @@ def generate_booking_report_html():
 
         body {{
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
             padding: 20px;
             min-height: 100vh;
         }}
@@ -508,7 +535,7 @@ def generate_booking_report_html():
         }}
 
         .header h1 {{
-            color: #667eea;
+            color: #dc2626;
             font-size: 2.5em;
             margin-bottom: 10px;
         }}
@@ -546,7 +573,7 @@ def generate_booking_report_html():
         .stat-card .value {{
             font-size: 2.5em;
             font-weight: bold;
-            color: #667eea;
+            color: #dc2626;
             margin-bottom: 5px;
         }}
 
@@ -586,7 +613,7 @@ def generate_booking_report_html():
         }}
 
         .bar {{
-            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
             width: 60px;
             border-radius: 8px 8px 0 0;
             position: relative;
@@ -615,7 +642,72 @@ def generate_booking_report_html():
             left: 50%;
             transform: translateX(-50%);
             font-weight: bold;
-            color: #667eea;
+            color: #dc2626;
+        }}
+
+        /* Pie Chart Styles */
+        .pie-chart-container {{
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 40px 60px 40px;
+            min-height: 400px;
+            height: auto;
+        }}
+
+        .pie-chart {{
+            position: relative;
+            width: 300px;
+            height: 300px;
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+        }}
+
+        .pie-chart svg {{
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }}
+
+        .pie-segment {{
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }}
+
+        .pie-segment:hover {{
+            opacity: 0.8;
+        }}
+
+        .pie-legend {{
+            margin-left: 40px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }}
+
+        .pie-legend-item {{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }}
+
+        .pie-legend-color {{
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }}
+
+        .pie-legend-label {{
+            font-size: 0.95em;
+            color: #333;
+        }}
+
+        .pie-legend-value {{
+            margin-left: auto;
+            font-weight: bold;
+            color: #dc2626;
         }}
 
         .table-section {{
@@ -638,7 +730,7 @@ def generate_booking_report_html():
         }}
 
         th {{
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
             color: white;
             padding: 15px;
             text-align: left;
@@ -750,6 +842,111 @@ def generate_booking_report_html():
                     <div class="bar" style="height: {height_percent}%;">
                         <span class="bar-value">{day['count']}</span>
                         <span class="bar-label">{day['label']}</span>
+                    </div>
+"""
+        
+        html_template += """
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>📊 Closure Categories (Last 7 Days)</h2>
+            <div class="chart-container">
+                <div class="pie-chart-container">
+"""
+        
+        # Sort closure categories by count (descending)
+        sorted_categories_7days = sorted(closure_category_counts_7days.items(), key=lambda x: x[1], reverse=True)
+        total_with_closure_7days = sum([c[1] for c in sorted_categories_7days])
+        
+        # Diverse color palette for pie chart
+        color_palette = [
+            '#dc2626', '#2563eb', '#059669', '#d97706',
+            '#7c3aed', '#db2777', '#0891b2', '#ca8a04',
+            '#be123c', '#1e40af', '#047857', '#b45309',
+            '#6b21a8', '#be185d', '#0e7490', '#a16207',
+            '#991b1b', '#1e3a8a', '#065f46', '#92400e'
+        ]
+        
+        if sorted_categories_7days and total_with_closure_7days > 0:
+            # Generate pie chart
+            html_template += """
+                    <div class="pie-chart">
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+"""
+            
+            # Calculate pie segments
+            current_angle = -90  # Start at top
+            radius = 40
+            center_x = 50
+            center_y = 50
+            
+            for i, (category, count) in enumerate(sorted_categories_7days):
+                percentage = (count / total_with_closure_7days) * 100
+                angle = (percentage / 100) * 360
+                
+                # Calculate arc path
+                start_angle = current_angle
+                end_angle = current_angle + angle
+                
+                # Convert angles to radians
+                start_rad = math.radians(start_angle)
+                end_rad = math.radians(end_angle)
+                
+                # Calculate start and end points
+                x1 = center_x + radius * math.cos(start_rad)
+                y1 = center_y + radius * math.sin(start_rad)
+                x2 = center_x + radius * math.cos(end_rad)
+                y2 = center_y + radius * math.sin(end_rad)
+                
+                # Large arc flag (1 if angle > 180, 0 otherwise)
+                large_arc = 1 if angle > 180 else 0
+                
+                # Create path
+                path_d = f"M {center_x} {center_y} L {x1} {y1} A {radius} {radius} 0 {large_arc} 1 {x2} {y2} Z"
+                
+                color = color_palette[i % len(color_palette)]
+                
+                html_template += f"""
+                            <path d="{path_d}" 
+                                  fill="{color}" 
+                                  class="pie-segment" 
+                                  data-category="{category}"
+                                  data-count="{count}"
+                                  data-percentage="{percentage:.1f}"/>
+"""
+                
+                current_angle = end_angle
+            
+            html_template += """
+                        </svg>
+                    </div>
+                    <div class="pie-legend">
+"""
+            
+            # Add legend
+            for i, (category, count) in enumerate(sorted_categories_7days):
+                percentage = round((count / total_with_closure_7days * 100), 1) if total_with_closure_7days > 0 else 0
+                color = color_palette[i % len(color_palette)]
+                # Truncate long category names
+                display_name = category[:30] + '...' if len(category) > 30 else category
+                
+                html_template += f"""
+                        <div class="pie-legend-item">
+                            <div class="pie-legend-color" style="background: {color};"></div>
+                            <div class="pie-legend-label" title="{category}">{display_name}</div>
+                            <div class="pie-legend-value">{count} ({percentage}%)</div>
+                        </div>
+"""
+            
+            html_template += """
+                    </div>
+"""
+        else:
+            html_template += """
+                    <div style="text-align: center; color: #999; padding: 50px; width: 100%;">
+                        No closure categories recorded in the last 7 days
                     </div>
 """
         
